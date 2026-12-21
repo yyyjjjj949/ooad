@@ -1,40 +1,10 @@
 package com.cdwy.permission.fr;
 
 import static com.cdwy.permission.support.TestUrls.url;
-import static org.junit.jupiter.api.Assertions.*;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-import com.cdwy.permission.config.*;
-import com.cdwy.permission.controller.common.ApiExceptionHandler;
-import com.cdwy.permission.entity.role.Role;
-import com.cdwy.permission.infrastructure.integrity.Protection;
-import com.cdwy.permission.repository.rbac.*;
-import com.cdwy.permission.service.auth.ConsoleCatalog;
-import com.cdwy.permission.service.port.data.DirectoryData;
 import com.cdwy.permission.support.*;
-import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.security.Keys;
-import java.nio.charset.StandardCharsets;
-import java.time.Instant;
-import java.time.LocalDate;
-import java.time.OffsetDateTime;
 import java.util.*;
-import org.bson.Document;
 import org.junit.jupiter.api.*;
-import org.junit.jupiter.api.function.Executable;
-import org.springframework.boot.test.system.CapturedOutput;
-import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
-import org.springframework.test.web.servlet.MvcResult;
-import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.bind.annotation.RequestMethod;
-import tools.jackson.databind.JsonNode;
 
 /** FR-14 真实请求鉴权 的结构化路线验收测试（等价类、边界值与异常）。 */
 public class Fr14RequestAuthorizationTests extends ConsoleTestSupport {
@@ -53,7 +23,7 @@ public class Fr14RequestAuthorizationTests extends ConsoleTestSupport {
 
   @Test
   @Tag("异常")
-  @DisplayName("FR-12 FR-14 接口不能跨应用绑定，鉴权按最具体的路径匹配且不能绕过")
+  @DisplayName("FR-14 FR-12 鉴权按最具体的路径匹配且不能绕过，接口也不能跨应用绑定")
   protected void FR14_apiResourcesCannotBindAcrossApplicationsOrBypassMoreSpecificRoute() throws Exception {
     grant();
     long other = create(SYSTEMS_URL, Map.of("code", "other", "name", "其他"));

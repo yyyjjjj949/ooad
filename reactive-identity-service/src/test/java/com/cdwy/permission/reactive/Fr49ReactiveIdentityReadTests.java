@@ -2,47 +2,12 @@ package com.cdwy.permission.reactive;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import com.cdwy.permission.reactive.domain.RichAccount;
-import com.cdwy.permission.reactive.domain.RichApplication;
-import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.security.Keys;
-import java.lang.reflect.Method;
-import java.net.URLClassLoader;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.security.SecureRandom;
-import java.time.Duration;
-import java.time.Instant;
-import java.time.ZoneOffset;
-import java.util.ArrayList;
-import java.util.Base64;
-import java.util.Collection;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
 import java.util.Set;
-import java.util.stream.Stream;
-import javax.crypto.SecretKey;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.TestInstance;
-import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.core.env.MapPropertySource;
-import org.springframework.core.env.StandardEnvironment;
-import org.springframework.r2dbc.core.DatabaseClient;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
-import org.springframework.test.web.reactive.server.WebTestClient;
-import reactor.core.publisher.Flux;
 import reactor.test.StepVerifier;
 
 /** FR-49：WebFlux + R2DBC 满血模型五类高频只读查询测试。 */
@@ -68,7 +33,9 @@ public class Fr49ReactiveIdentityReadTests extends ReactiveIdentityTestSupport {
         .jsonPath("$.items[0].code").isEqualTo("A").jsonPath("$.items[0].hasChildren").isEqualTo(true);
   }
   @Test
-  protected void r5StepVerifierLoadsSignedAccountAndRbacBehavior() {
+  @Tag("等价类")
+  @DisplayName("FR-49 响应式仓储读出验签后的账号，并按角色继承判定应用权限")
+  protected void FR49_repositoriesLoadSignedAccountAndInheritedPermission() {
     StepVerifier.create(accounts.authenticate(1, 7)).assertNext(user -> {
       assertEquals(NAME, user.name());
       assertEquals("u001", user.username());
@@ -90,7 +57,9 @@ public class Fr49ReactiveIdentityReadTests extends ReactiveIdentityTestSupport {
   }
   @ParameterizedTest
   @ValueSource(strings = {"page=0", "page=-1", "page=abc", "pageSize=0", "pageSize=101", "parentId=0", "parentId=-1"})
-  protected void r5DepartmentInvalidParametersAreBadRequest(String query) {
+  @Tag("边界值")
+  @DisplayName("FR-49 部门查询的页码、每页条数或上级部门越界、非数字时返回 400")
+  protected void FR49_departmentPagingOutOfRangeIsBadRequest(String query) {
     error("/api/apps/course/auth/departments?" + query, 400, "BAD_REQUEST");
   }
   @Test
@@ -111,7 +80,9 @@ public class Fr49ReactiveIdentityReadTests extends ReactiveIdentityTestSupport {
     error("/api/me/menu?system=" + "a".repeat(65), 400, "BAD_REQUEST");
   }
   @Test
-  protected void r5DisabledRoleAncestorAndApplicationBlockEffectivePermissions() {
+  @Tag("等价类")
+  @DisplayName("FR-49 停用继承链上的角色、权限或接入应用后，不再授予对应权限")
+  protected void FR49_disabledRolePermissionOrApplicationBlocksAccess() {
     execute(sql.sql("UPDATE sys_role SET enabled=0 WHERE id=2"));
     get("/api/apps/course/auth/permissions/course.read").expectStatus().isOk().expectBody().jsonPath("$.allowed").isEqualTo(false);
     execute(sql.sql("UPDATE sys_role SET enabled=1 WHERE id=2"));

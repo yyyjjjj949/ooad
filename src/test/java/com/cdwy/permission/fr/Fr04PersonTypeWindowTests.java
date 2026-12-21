@@ -2,39 +2,13 @@ package com.cdwy.permission.fr;
 
 import static com.cdwy.permission.support.TestUrls.url;
 import static org.junit.jupiter.api.Assertions.*;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-import com.cdwy.permission.config.*;
-import com.cdwy.permission.controller.common.ApiExceptionHandler;
-import com.cdwy.permission.entity.role.Role;
-import com.cdwy.permission.infrastructure.integrity.Protection;
-import com.cdwy.permission.repository.rbac.*;
-import com.cdwy.permission.service.auth.ConsoleCatalog;
-import com.cdwy.permission.service.port.data.DirectoryData;
 import com.cdwy.permission.support.*;
-import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.security.Keys;
-import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.OffsetDateTime;
 import java.util.*;
-import org.bson.Document;
 import org.junit.jupiter.api.*;
-import org.junit.jupiter.api.function.Executable;
-import org.springframework.boot.test.system.CapturedOutput;
-import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
-import org.springframework.test.web.servlet.MvcResult;
-import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.bind.annotation.RequestMethod;
-import tools.jackson.databind.JsonNode;
 
 /** FR-04 人员身份与有效期 的结构化路线验收测试（等价类、边界值与异常）。 */
 public class Fr04PersonTypeWindowTests extends ConsoleTestSupport {
@@ -110,13 +84,19 @@ public class Fr04PersonTypeWindowTests extends ConsoleTestSupport {
             "expiresOn",
             today.plusDays(4).toString()),
         400);
-    // 库中时间按 UTC 存储（hibernate.jdbc.time_zone=UTC），直接写库时同样按 UTC 写入。
-    db.update(
-        "update sys_user set expires_at=? where id=?",
-        java.time.LocalDateTime.ofInstant(Instant.now().minusSeconds(1), java.time.ZoneOffset.UTC),
-        external);
+    // 同一账号只改到期时刻：未到期可以登录，过期一秒即拒绝。
+    expireAt(external, Instant.now().plusSeconds(3600));
+    assertFalse(login("external", PASSWORD).isBlank());
+    expireAt(external, Instant.now().minusSeconds(1));
     call(
         "POST", LOGIN_URL, null, Map.of("username", "external", "password", PASSWORD), 401);
+  }
+
+  /** 页面只能按天设期限，这里经仓储写入精确的到期时刻；实体监听器同时重算签名，登录结果只取决于是否到期。 */
+  private void expireAt(long id, Instant at) {
+    var row = users.findById(id).orElseThrow();
+    row.setExpiresAt(at);
+    users.saveAndFlush(row);
   }
 
   /** 合法期限内外部人员可正常登录。 */

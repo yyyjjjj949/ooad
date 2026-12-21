@@ -1,40 +1,19 @@
 package com.cdwy.permission.fr;
 
-import static com.cdwy.permission.support.TestUrls.url;
 import static org.junit.jupiter.api.Assertions.*;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-import com.cdwy.permission.config.*;
-import com.cdwy.permission.controller.common.ApiExceptionHandler;
-import com.cdwy.permission.entity.role.Role;
-import com.cdwy.permission.infrastructure.integrity.Protection;
-import com.cdwy.permission.repository.rbac.*;
-import com.cdwy.permission.service.auth.ConsoleCatalog;
-import com.cdwy.permission.service.port.data.DirectoryData;
+import com.cdwy.permission.infrastructure.cache.ReadCacheAspect;
 import com.cdwy.permission.support.*;
-import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.security.Keys;
-import java.nio.charset.StandardCharsets;
-import java.time.Instant;
-import java.time.LocalDate;
-import java.time.OffsetDateTime;
+import java.net.ServerSocket;
+import java.time.Duration;
 import java.util.*;
-import org.bson.Document;
 import org.junit.jupiter.api.*;
-import org.junit.jupiter.api.function.Executable;
-import org.springframework.boot.test.system.CapturedOutput;
-import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
+import org.springframework.data.redis.cache.RedisCacheManager;
+import org.springframework.data.redis.connection.RedisStandaloneConfiguration;
+import org.springframework.data.redis.connection.lettuce.LettuceClientConfiguration;
+import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MvcResult;
-import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.bind.annotation.RequestMethod;
-import tools.jackson.databind.JsonNode;
 
 /** FR-47 Redis 读缓存命中与隔离 的结构化路线验收测试（等价类、边界值与异常）。 */
 public class Fr47RedisReadCacheTests extends MongoRedisTestSupport {
@@ -126,6 +105,37 @@ public class Fr47RedisReadCacheTests extends MongoRedisTestSupport {
     Set<String> previous = template.keys("permission-reads::*");
     call("GET", BASE + "/auth/departments?pageSize=101", teacher, null, 400);
     assertEquals(previous, template.keys("permission-reads::*"));
+  }
+  /** Redis 不可用时读写缓存都失败，切面改为实时计算，响应与正常时一致。 */
+  @Test
+  @Tag("异常")
+  @DisplayName("FR-47 Redis 故障时实时计算：读写缓存失败不影响响应，内容与正常时一致且不标记命中")
+  protected void FR47_redisOutageFallsBackToLiveReads() throws Exception {
+    String path = BASE + "/auth/me";
+    String expected = call("GET", path, teacher, null, 200).getResponse().getContentAsString();
+    ReadCacheAspect aspect = context.getBean(ReadCacheAspect.class);
+    Object manager = ReflectionTestUtils.getField(aspect, "manager");
+    int closed;
+    try (ServerSocket socket = new ServerSocket(0)) {
+      closed = socket.getLocalPort();
+    }
+    LettuceConnectionFactory down =
+        new LettuceConnectionFactory(
+            new RedisStandaloneConfiguration("127.0.0.1", closed),
+            LettuceClientConfiguration.builder().commandTimeout(Duration.ofMillis(500)).build());
+    down.afterPropertiesSet();
+    down.start();
+    ReflectionTestUtils.setField(aspect, "manager", RedisCacheManager.create(down));
+    try {
+      for (int round = 0; round < 2; round++) {
+        MvcResult output = call("GET", path, teacher, null, 200);
+        assertEquals("MISS", output.getResponse().getHeader("X-Read-Cache"));
+        assertEquals(expected, output.getResponse().getContentAsString());
+      }
+    } finally {
+      ReflectionTestUtils.setField(aspect, "manager", manager);
+      down.destroy();
+    }
   }
 
 }

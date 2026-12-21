@@ -1,40 +1,14 @@
 package com.cdwy.permission.fr;
 
-import static com.cdwy.permission.support.TestUrls.url;
 import static org.junit.jupiter.api.Assertions.*;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-import com.cdwy.permission.config.*;
-import com.cdwy.permission.controller.common.ApiExceptionHandler;
-import com.cdwy.permission.entity.role.Role;
-import com.cdwy.permission.infrastructure.integrity.Protection;
-import com.cdwy.permission.repository.rbac.*;
-import com.cdwy.permission.service.auth.ConsoleCatalog;
-import com.cdwy.permission.service.port.data.DirectoryData;
+import com.cdwy.permission.repository.user.UserAccountRepository;
+import com.cdwy.permission.service.port.data.PersonType;
 import com.cdwy.permission.support.*;
-import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.security.Keys;
-import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.time.Instant;
-import java.time.LocalDate;
-import java.time.OffsetDateTime;
 import java.util.*;
-import org.bson.Document;
 import org.junit.jupiter.api.*;
-import org.junit.jupiter.api.function.Executable;
-import org.springframework.boot.test.system.CapturedOutput;
-import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
-import org.springframework.test.web.servlet.MvcResult;
-import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.bind.annotation.RequestMethod;
-import tools.jackson.databind.JsonNode;
 
 /** FR-48 读缓存变更与事务提交失效 的结构化路线验收测试（等价类、边界值与异常）。 */
 public class Fr48ReadCacheInvalidationTests extends MongoRedisTestSupport {
@@ -234,6 +208,24 @@ public class Fr48ReadCacheInvalidationTests extends MongoRedisTestSupport {
       com.cdwy.permission.support.TestDatabase.clear(db);
       org.springframework.test.context.transaction.TestTransaction.start();
     }
+  }
+  /** 到期靠时间流逝而不是数据变化：到期前缓存命中，到期后的第一次请求即被拒绝。 */
+  @Test
+  @Tag("边界值")
+  @DisplayName("FR-48 账号到期即时生效：到期前读缓存命中，到期后的第一次请求即拒绝")
+  protected void FR48_accountExpiryRejectsWarmReadAtNextRequest() throws Exception {
+    UserAccountRepository accounts = context.getBean(UserAccountRepository.class);
+    var row = accounts.findById(lin).orElseThrow();
+    Instant expiry = Instant.now().plusSeconds(3);
+    // 页面只能按天设期限，这里经仓储写入精确到秒的到期时刻，实体监听器同时重算签名。
+    row.setPersonType(PersonType.EXTERNAL);
+    row.setExpiresAt(expiry);
+    accounts.saveAndFlush(row);
+    String path = BASE + "/auth/permissions/MCO";
+    call("GET", path, teacher, null, 200);
+    assertEquals("HIT", call("GET", path, teacher, null, 200).getResponse().getHeader("X-Read-Cache"));
+    Thread.sleep(Math.max(0, Duration.between(Instant.now(), expiry).toMillis()) + 200);
+    call("GET", path, teacher, null, 401);
   }
 
 }
