@@ -402,7 +402,7 @@ RBAC2 要求在“用户—角色”与“角色—权限”关系上支持基�
 
 == 附录：第三轮设计图清单与重建方式
 
-本文档全部 10 组设计图均由脚本 link:../../scripts/build-third-review-diagrams.py[`scripts/build-third-review-diagrams.py`] 基于同一几何模型同步生成 PNG 与可编辑 SVG，并内置框体防重叠、连线不穿框、连线 0 交叉、Service 居中、顺序图执行条对齐与源码符号一致性自动校验。
+本文档全部 10 组设计图均由脚本 link:../../scripts/build-third-review-diagrams.py[`scripts/build-third-review-diagrams.py`] 基于同一几何模型同步生成 PNG 与可编辑 SVG，并内置框体防重叠、连线不穿框、连线 0 交叉、无 U 形折返连线、Service 居中、顺序图调用者/消息编号/执行条对齐与源码符号一致性自动校验。
 
 [source,powershell]
 ----

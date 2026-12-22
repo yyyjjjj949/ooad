@@ -163,8 +163,8 @@ def segments_cross(s1, s2):
     return hx1 < vx < hx2 and vy1 < hy < vy2
 
 
-def validate_layout(nodes, edges, *, check_crossings=True, margin=14):
-    """校验框体不重叠、连线正交不回折、不穿非端点框、不同边不交叉。"""
+def validate_layout(nodes, edges, *, check_crossings=True, check_uturn=True, margin=14):
+    """校验框体不重叠、连线正交不回折、无 U 形折返、不穿非端点框、不同边不交叉。"""
     items = list(nodes.items())
     for (n1, b1), (n2, b2) in combinations(items, 2):
         assert not boxes_overlap(b1, b2, margin=margin), f'框体重叠或留白不足: {n1} vs {n2}'
@@ -174,12 +174,14 @@ def validate_layout(nodes, edges, *, check_crossings=True, margin=14):
         source, target, points = edge[0], edge[1], edge[2]
         assert len(points) >= 2, edge
         prev_dir = None
+        seg_dirs = []
         for a, b in pairwise(points):
             assert a != b and (a[0] == b[0] or a[1] == b[1]), f'非正交线段: {source}->{target} {points}'
             cur_dir = ('H', 1 if b[0] > a[0] else -1) if a[1] == b[1] else ('V', 1 if b[1] > a[1] else -1)
             if prev_dir is not None:
                 assert cur_dir[0] != prev_dir[0], f'存在重复拐点或回折: {source}->{target} {points}'
             prev_dir = cur_dir
+            seg_dirs.append(cur_dir)
             for name, (x, y, w, h) in nodes.items():
                 if name in (source, target):
                     continue
@@ -187,6 +189,11 @@ def validate_layout(nodes, edges, *, check_crossings=True, margin=14):
                 vertical = a[0] == b[0] and x - 4 < a[0] < x + w + 4 and max(min(a[1], b[1]), y - 4) < min(max(a[1], b[1]), y + h + 4)
                 assert not (horizontal or vertical), f'连线穿过非端点框: {source}->{target} 穿过 {name}'
             all_segments.append((idx, source, target, (a, b)))
+        if check_uturn:
+            for i in range(len(seg_dirs) - 2):
+                assert not (
+                    seg_dirs[i][0] == seg_dirs[i + 2][0] and seg_dirs[i][1] == -seg_dirs[i + 2][1]
+                ), f'存在 U 形折返连线: {source}->{target} {points}'
 
     if check_crossings:
         for (i1, s1, t1, seg1), (i2, s2, t2, seg2) in combinations(all_segments, 2):
@@ -249,11 +256,14 @@ def class_diagram(name, title, subtitle, width, height, center, definitions, edg
 
 def sequence_diagram(name, title, subtitle, width, height, participants, positions, bars, messages, fragments, *, verify_sources=()):
     """通用严格 UML 顺序图渲染与几何自检。"""
+    assert participants[0] == ('obj: 调用者', False), f'{name}: 最左侧调用者必须为 obj: 调用者'
     for cls_name, file_path, methods in verify_sources:
         source_exists(cls_name, file_path, methods)
 
     fig = Figure(width, height, title, subtitle)
     box_w = min(236, int((positions[1] - positions[0]) * 0.90))
+    for p1, p2 in pairwise(positions):
+        assert p2 - p1 >= box_w + 12, f'{name}: lifeline 头部框间距不足 ({p1}, {p2}, box_w={box_w})'
     top_y = 104
     box_h = 62
     lifeline_bottom = height - 28
@@ -308,13 +318,17 @@ def sequence_diagram(name, title, subtitle, width, height, participants, positio
                     )
 
     # 校验并绘制消息箭头
+    sync_seq = 0
     for msg in messages:
         a, b, y, text, kind = msg[:5]
         label_x = msg[5] if len(msg) > 5 else None
         assert any(top <= y <= bottom for top, bottom in bars[a]), f'发送方未激活: {text}'
         if kind == 'sync':
+            sync_seq += 1
+            assert text.startswith(f'{sync_seq} '), f'{name}: 同步消息须按顺序编号 {sync_seq}: {text}'
             assert any(top == y for top, bottom in bars[b]), f'同步消息未落到接收方执行条顶边: {text}'
         else:
+            assert not text[0].isdigit(), f'{name}: 回复或异常消息不得编号: {text}'
             assert any(top <= y <= bottom for top, bottom in bars[b]), f'回复/异常未落到接收方执行条: {text}'
         side = bar_half if a < b else -bar_half
         x1 = positions[a] + side
@@ -391,7 +405,7 @@ def topology_diagram():
         ('mvc', 'redis', [(955, 488), (955, 518), (1084, 518), (1084, 554)]),
         ('reactive', 'mysql', [(510, 640), (510, 704), (1320, 704), (1320, 488)]),
     ]
-    validate_layout(boxes, edges, check_crossings=True, margin=10)
+    validate_layout(boxes, edges, check_crossings=True, check_uturn=False, margin=10)
     for _, _, pts in edges:
         fig.arrow(pts, kind='association')
     for key, box in boxes.items():
@@ -488,11 +502,11 @@ def package_architecture_diagram():
 
 
 def domain_model_ddd_diagram():
-    """图 3：统一权限管理系统 DDD 领域模型类图（标准 stereotype，属性逐行，无外键重复）。"""
+    """图 3：统一权限管理系统 DDD 领域模型类图（标准 stereotype，属性逐行，无外键重复，无 U 形折返）。"""
     m = MVC / 'service/ddd/domain/model'
     specs = {
         'AuthorizationSnapshot': (
-            (590, 495, 390, 216),
+            (590, 520, 390, 216),
             '«Domain Service»',
             m / 'AuthorizationSnapshot.java',
             (),
@@ -503,8 +517,20 @@ def domain_model_ddd_diagram():
                 '+ origins(assigned): List<PermissionOrigin>',
             ),
         ),
+        'AccessWindow': (
+            (55, 145, 345, 198),
+            '«Value Object»',
+            m / 'AccessWindow.java',
+            (
+                '- externalDays: int',
+                '- temporaryDays: int',
+                '- zone: ZoneId',
+                '- today: LocalDate',
+            ),
+            ('+ expiry(type, day): Instant',),
+        ),
         'Account': (
-            (55, 115, 345, 348),
+            (55, 445, 345, 348),
             '«Aggregate Root»',
             m / 'Account.java',
             (
@@ -524,20 +550,8 @@ def domain_model_ddd_diagram():
                 '+ logout(): void',
             ),
         ),
-        'AccessWindow': (
-            (55, 535, 345, 198),
-            '«Value Object»',
-            m / 'AccessWindow.java',
-            (
-                '- externalDays: int',
-                '- temporaryDays: int',
-                '- zone: ZoneId',
-                '- today: LocalDate',
-            ),
-            ('+ expiry(type, day): Instant',),
-        ),
         'DepartmentNode': (
-            (55, 815, 345, 226),
+            (55, 895, 345, 226),
             '«Aggregate Root»',
             m / 'DepartmentNode.java',
             (
@@ -552,7 +566,7 @@ def domain_model_ddd_diagram():
             ),
         ),
         'AccessRole': (
-            (610, 115, 350, 224),
+            (610, 145, 350, 224),
             '«Aggregate Root»',
             m / 'AccessRole.java',
             (
@@ -567,7 +581,7 @@ def domain_model_ddd_diagram():
             ),
         ),
         'RoleGraph': (
-            (590, 825, 390, 196),
+            (590, 900, 390, 196),
             '«Value Object»',
             m / 'RoleGraph.java',
             (),
@@ -577,8 +591,23 @@ def domain_model_ddd_diagram():
                 '+ effectivePaths(root): List<Path>',
             ),
         ),
+        'ManagedSystem': (
+            (1140, 118, 370, 224),
+            '«Aggregate Root»',
+            m / 'ManagedSystem.java',
+            (
+                '- id: Long',
+                '- code: String',
+                '- name: String',
+                '- enabled: boolean',
+            ),
+            (
+                '+ changeStatus(value, builtIn): void',
+                '+ audience(requested, target, known): List',
+            ),
+        ),
         'PermissionDirectory': (
-            (1140, 488, 370, 192),
+            (1140, 430, 370, 192),
             '«Domain Service»',
             m / 'PermissionDirectory.java',
             (),
@@ -589,7 +618,7 @@ def domain_model_ddd_diagram():
             ),
         ),
         'FrontendPermission': (
-            (1140, 115, 370, 244),
+            (1140, 700, 370, 244),
             '«Aggregate Root»',
             m / 'FrontendPermission.java',
             (
@@ -604,23 +633,8 @@ def domain_model_ddd_diagram():
                 '+ assertBindable(resource): void',
             ),
         ),
-        'ManagedSystem': (
-            (1140, 745, 370, 224),
-            '«Aggregate Root»',
-            m / 'ManagedSystem.java',
-            (
-                '- id: Long',
-                '- code: String',
-                '- name: String',
-                '- enabled: boolean',
-            ),
-            (
-                '+ changeStatus(value, builtIn): void',
-                '+ audience(requested, target, known): List',
-            ),
-        ),
         'ProtectedResource': (
-            (1140, 1005, 370, 264),
+            (1140, 1010, 370, 264),
             '«Aggregate Root»',
             m / 'ProtectedResource.java',
             (
@@ -639,21 +653,21 @@ def domain_model_ddd_diagram():
     }
 
     edges = [
-        ('Account', 'AccessWindow', [(227, 463), (227, 535)], 'dependency'),
-        ('Account', 'DepartmentNode', [(400, 285), (506, 285), (506, 928), (400, 928)], 'association', ('department', '0..1', 454, 902, 454, 934)),
-        ('AuthorizationSnapshot', 'AccessRole', [(785, 495), (785, 339)], 'association', ('roles', '0..*', 748, 360, 810, 360)),
-        ('AuthorizationSnapshot', 'RoleGraph', [(785, 711), (785, 825)], 'association', ('graph', '1', 748, 794, 808, 794)),
-        ('AuthorizationSnapshot', 'PermissionDirectory', [(980, 584), (1140, 584)], 'association', ('directory', '1', 1076, 560, 1076, 590)),
-        ('PermissionDirectory', 'FrontendPermission', [(1325, 488), (1325, 359)], 'association', ('nodes', '0..*', 1284, 380, 1354, 380)),
-        ('PermissionDirectory', 'ManagedSystem', [(1325, 680), (1325, 745)], 'association', ('systems', '0..*', 1280, 712, 1356, 712)),
-        ('FrontendPermission', 'ProtectedResource', [(1510, 235), (1562, 235), (1562, 1137), (1510, 1137)], 'dependency'),
+        ('Account', 'AccessWindow', [(227, 445), (227, 343)], 'dependency'),
+        ('Account', 'DepartmentNode', [(227, 793), (227, 895)], 'association', ('department', '0..1', 174, 858, 258, 858)),
+        ('AuthorizationSnapshot', 'AccessRole', [(785, 520), (785, 369)], 'association', ('roles', '0..*', 748, 392, 812, 392)),
+        ('AuthorizationSnapshot', 'RoleGraph', [(785, 736), (785, 900)], 'association', ('graph', '1', 748, 868, 808, 868)),
+        ('AuthorizationSnapshot', 'PermissionDirectory', [(980, 571), (1140, 571)], 'association', ('directory', '1', 1076, 547, 1076, 577)),
+        ('PermissionDirectory', 'ManagedSystem', [(1325, 430), (1325, 342)], 'association', ('systems', '0..*', 1280, 365, 1356, 365)),
+        ('PermissionDirectory', 'FrontendPermission', [(1325, 622), (1325, 700)], 'association', ('nodes', '0..*', 1284, 670, 1354, 670)),
+        ('FrontendPermission', 'ProtectedResource', [(1325, 944), (1325, 1010)], 'dependency'),
     ]
     class_diagram(
         'domain-model-ddd',
         '统一权限管理系统 DDD 领域模型类图',
         '统一业务域内的核心聚合根、值对象与领域服务（RBAC2 约束聚合与策略模型独立见图 4，属性区不重复外键）',
-        1615,
-        1305,
+        1570,
+        1310,
         'AuthorizationSnapshot',
         specs,
         edges,
@@ -909,45 +923,47 @@ def structured_auth_me_sequence_diagram():
     ]
     positions = [132, 392, 652, 912, 1172, 1432, 1692, 1952]
     bars = {
-        0: [(196, 1028)],
-        1: [(214, 1012)],
-        2: [(255, 295)],
-        3: [(416, 456)],
-        4: [(562, 602)],
-        5: [(516, 548), (664, 700)],
-        6: [(768, 808)],
-        7: [(854, 894)],
+        0: [(196, 1126)],
+        1: [(214, 1110)],
+        2: [(252, 288)],
+        3: [(414, 450)],
+        4: [(656, 692)],
+        5: [(606, 640), (758, 796)],
+        6: [(864, 902)],
+        7: [(952, 990)],
     }
     fragments = [
-        {'kind': 'opt', 'guard': '[应用不存在]', 'box': (36, 308, 425, 74), 'tag_w': 68, 'guard_x': 152},
-        {'kind': 'opt', 'guard': '[app.getEnabled() && user.usable(now)]', 'box': (280, 472, 1748, 466), 'tag_w': 70, 'guard_x': 410},
-        {'kind': 'loop', 'guard': '[每条可信 UserRole (trusted == true)]', 'box': (296, 616, 1200, 108), 'tag_w': 74, 'guard_x': 410},
+        {'kind': 'opt', 'guard': '[应用不存在]', 'box': (36, 304, 425, 74), 'tag_w': 68, 'guard_x': 152},
+        {'kind': 'opt', 'guard': '[用户不存在]', 'box': (36, 466, 425, 74), 'tag_w': 68, 'guard_x': 152},
+        {'kind': 'opt', 'guard': '[app.getEnabled() && user.usable(now)]', 'box': (280, 560, 1748, 480), 'tag_w': 70, 'guard_x': 410},
+        {'kind': 'loop', 'guard': '[每条可信 UserRole (trusted == true)]', 'box': (296, 708, 1200, 108), 'tag_w': 74, 'guard_x': 410},
     ]
     messages = [
         (0, 1, 214, '1 current(userId, systemCode)', 'sync'),
-        (1, 2, 255, '2 app = findByCode(systemCode)', 'sync'),
-        (1, 0, 356, '抛出 404 SYSTEM_NOT_FOUND', 'reply'),
-        (1, 3, 416, '3 user = findById(userId)', 'sync', 522),
-        (1, 5, 516, '4 graph = graph()', 'sync', 782),
-        (1, 4, 562, '5 grants = findAllByUser_Id(userId)', 'sync', 782),
-        (1, 5, 664, '6 resolved = resolve(grant.getRole(), graph)', 'sync', 782),
-        (1, 6, 768, '7 perms = findAllByRole_IdInAndPermission_System_IdOrderById(...)', 'sync', 1042),
-        (1, 7, 854, '8 res = findBoundResources(appId, permIds)', 'sync', 1042),
-        (1, 0, 988, 'IdentityData.Current', 'reply'),
+        (1, 2, 252, '2 app = findByCode(systemCode)', 'sync'),
+        (1, 0, 354, '抛出 404 SYSTEM_NOT_FOUND', 'reply'),
+        (1, 3, 414, '3 user = findById(userId)', 'sync', 522),
+        (1, 0, 516, '抛出 404 USER_NOT_FOUND', 'reply'),
+        (1, 5, 606, '4 graph = graph()', 'sync', 782),
+        (1, 4, 656, '5 grants = findAllByUser_Id(userId)', 'sync', 782),
+        (1, 5, 758, '6 resolved = resolve(grant.getRole(), graph)', 'sync', 782),
+        (1, 6, 864, '7 perms = findAllByRole_IdInAndPermission_System_IdOrderById(...)', 'sync', 1042),
+        (1, 7, 952, '8 res = findBoundResources(appId, permIds)', 'sync', 1042),
+        (1, 0, 1086, 'IdentityData.Current', 'reply'),
     ]
     sequence_diagram(
         'sequence-structured-auth-me',
         'GET /auth/me 结构化顺序图',
-        '服务方法按步骤顺序调用 JPA 仓储；未捕获异常由抛出点直接返回调用者，每条可信用户角色在 loop 内展开继承',
+        '服务方法按步骤顺序调用 JPA 仓储；未捕获 404 异常由抛出点直接返回调用者，每条可信用户角色在 loop 内展开继承',
         2084,
-        1064,
+        1166,
         participants,
         positions,
         bars,
         messages,
         fragments,
         verify_sources=[
-            ('ApplicationIdentityService', MVC / 'service/identity/ApplicationIdentityService.java', ['current()', 'effectiveRoles()', 'granted()']),
+            ('ApplicationIdentityService', MVC / 'service/identity/ApplicationIdentityService.java', ['current()', 'effectiveRoles()', 'granted()', 'requireSystem()', 'requireUser()']),
             ('RoleHierarchyService', MVC / 'service/rbac/RoleHierarchyService.java', ['graph()', 'resolve()']),
         ],
     )
@@ -1080,61 +1096,70 @@ def ddd_auth_me_sequence_diagram():
         ('accounts: AccountRepository', False),
         ('assigns: AssignmentRepository', False),
         ('roles: RoleCatalog', False),
+        ('perms: PermissionCatalog', False),
         ('snapshot: AuthorizationSnapshot', False),
         ('resources: ResourceCatalog', False),
     ]
-    positions = [132, 392, 652, 912, 1172, 1432, 1692, 1952]
+    positions = [130, 382, 634, 886, 1138, 1390, 1642, 1894, 2146]
     bars = {
-        0: [(196, 1022)],
-        1: [(214, 1006)],
-        2: [(252, 290)],
-        3: [(335, 373)],
-        4: [(452, 490), (618, 654), (715, 750)],
-        5: [(558, 594)],
-        6: [(792, 830), (846, 882)],
-        7: [(906, 942)],
+        0: [(196, 1278)],
+        1: [(214, 1262)],
+        2: [(252, 288)],
+        3: [(414, 450)],
+        4: [(606, 642), (762, 798), (910, 946)],
+        5: [(706, 742)],
+        6: [(854, 890)],
+        7: [(974, 1008), (1026, 1060), (1078, 1112)],
+        8: [(1134, 1170)],
     }
     fragments = [
-        {'kind': 'opt', 'guard': '[app.getEnabled() && account.usable(now)]', 'box': (280, 396, 1748, 562), 'tag_w': 70, 'guard_x': 410},
-        {'kind': 'loop', 'guard': '[!frontier.isEmpty() 按层展开启用角色]', 'box': (296, 514, 1200, 162), 'tag_w': 74, 'guard_x': 410},
+        {'kind': 'opt', 'guard': '[应用不存在]', 'box': (36, 304, 415, 74), 'tag_w': 68, 'guard_x': 150},
+        {'kind': 'opt', 'guard': '[用户不存在]', 'box': (36, 466, 415, 74), 'tag_w': 68, 'guard_x': 150},
+        {'kind': 'opt', 'guard': '[app.getEnabled() && account.usable(now)]', 'box': (274, 560, 1940, 632), 'tag_w': 70, 'guard_x': 402},
+        {'kind': 'loop', 'guard': '[!frontier.isEmpty() 按层展开启用角色]', 'box': (290, 658, 1170, 160), 'tag_w': 74, 'guard_x': 402},
     ]
     messages = [
         (0, 1, 214, '1 current(userId, systemCode)', 'sync'),
         (1, 2, 252, '2 app = findByCode(systemCode)', 'sync'),
-        (1, 3, 335, '3 account = find(userId)', 'sync', 522),
-        (1, 4, 452, '4 assigned = rolesOf(userId)', 'sync', 782),
-        (1, 5, 558, '5 batch = findAll(pending)', 'sync', 782),
-        (1, 4, 618, '6 outgoing = hierarchyFrom(enabled)', 'sync', 782),
-        (1, 4, 715, '7 grants = rolePermissionsFor(roleIds, appId)', 'sync', 782),
-        (1, 6, 792, '8 roleCodes = effectiveRoles(assigned)', 'sync', 1042),
-        (1, 6, 846, '9 granted = grantedIn(appId, assigned)', 'sync', 1042),
-        (1, 7, 906, '10 bound = boundTo(appId, grantedIds)', 'sync', 1042),
-        (1, 0, 992, 'IdentityData.Current', 'reply'),
+        (1, 0, 354, '抛出 404 SYSTEM_NOT_FOUND', 'reply'),
+        (1, 3, 414, '3 account = find(userId)', 'sync', 508),
+        (1, 0, 516, '抛出 404 USER_NOT_FOUND', 'reply'),
+        (1, 4, 606, '4 assigned = rolesOf(userId)', 'sync', 760),
+        (1, 5, 706, '5 batch = findAll(pending)', 'sync', 760),
+        (1, 4, 762, '6 outgoing = hierarchyFrom(enabled)', 'sync', 760),
+        (1, 6, 854, '7 sysPerms = forSystem(appId)', 'sync', 1012),
+        (1, 4, 910, '8 grants = rolePermissionsFor(roleIds, appId)', 'sync', 760),
+        (1, 7, 974, '9 snap = new AuthorizationSnapshot(...)', 'sync', 1264),
+        (1, 7, 1026, '10 roleCodes = effectiveRoles(assigned)', 'sync', 1264),
+        (1, 7, 1078, '11 granted = grantedIn(appId, assigned)', 'sync', 1264),
+        (1, 8, 1134, '12 bound = boundTo(appId, grantedIds)', 'sync', 1264),
+        (1, 0, 1238, 'IdentityData.Current', 'reply'),
     ]
     sequence_diagram(
         'sequence-ddd-auth-me',
         'GET /auth/me DDD 顺序图',
-        '应用服务经领域仓储端口分批加载上下文，授权计算与权限码裁决交由 AuthorizationSnapshot 与 ProtectedResource 承担',
-        2084,
-        1060,
+        '应用服务经 6 个领域仓储端口分批加载上下文并构造 AuthorizationSnapshot，授权计算与权限码裁决交由领域对象承担',
+        2280,
+        1316,
         participants,
         positions,
         bars,
         messages,
         fragments,
         verify_sources=[
-            ('DddApplicationIdentityService', MVC / 'service/ddd/application/identity/DddApplicationIdentityService.java', ['current()', 'roleContext()', 'snapshot()']),
-            ('AuthorizationSnapshot', MVC / 'service/ddd/domain/model/AuthorizationSnapshot.java', ['effectiveRoles()', 'grantedIn()']),
+            ('DddApplicationIdentityService', MVC / 'service/ddd/application/identity/DddApplicationIdentityService.java', ['current()', 'roleContext()', 'snapshot()', 'system()', 'account()']),
+            ('PermissionCatalog', MVC / 'service/ddd/domain/repository/PermissionCatalog.java', ['forSystem()']),
+            ('AuthorizationSnapshot', MVC / 'service/ddd/domain/model/AuthorizationSnapshot.java', ['AuthorizationSnapshot()', 'effectiveRoles()', 'grantedIn()']),
         ],
     )
 
 
 def rich_diagram():
-    """图 9：响应式满血模型类图（修正 MysqlIdentityRepository 字段名为实际源码 client）。"""
+    """图 9：响应式满血模型类图（消除底部 U 形折返与底边拥挤，RichApplication 居中）。"""
     domain = REACTIVE / 'domain'
     specs = {
         'RichApplication': (
-            (520, 350, 405, 228),
+            (545, 346, 410, 228),
             '«Aggregate Root»',
             domain / 'RichApplication.java',
             (),
@@ -1147,7 +1172,7 @@ def rich_diagram():
             ),
         ),
         'RichRoleGraph': (
-            (65, 380, 345, 190),
+            (545, 654, 410, 190),
             '«Aggregate Root»',
             domain / 'RichRoleGraph.java',
             (),
@@ -1157,7 +1182,7 @@ def rich_diagram():
             ),
         ),
         'IdentityRepository': (
-            (1035, 362, 385, 206),
+            (1070, 357, 375, 206),
             '«interface»',
             domain / 'IdentityRepository.java',
             (),
@@ -1169,7 +1194,7 @@ def rich_diagram():
             ),
         ),
         'RichAccount': (
-            (520, 118, 405, 174),
+            (545, 112, 410, 174),
             '«Aggregate Root»',
             domain / 'RichAccount.java',
             ('- clock: Clock',),
@@ -1179,7 +1204,7 @@ def rich_diagram():
             ),
         ),
         'Integrity': (
-            (85, 122, 305, 172),
+            (75, 374, 330, 172),
             '«interface»',
             domain / 'Integrity.java',
             (),
@@ -1189,7 +1214,7 @@ def rich_diagram():
             ),
         ),
         'MysqlIdentityRepository': (
-            (1030, 665, 395, 178),
+            (1065, 658, 385, 178),
             '',
             REACTIVE / 'infrastructure/MysqlIdentityRepository.java',
             ('- client: DatabaseClient',),
@@ -1201,20 +1226,20 @@ def rich_diagram():
         ),
     }
     edges = [
-        ('RichAccount', 'Integrity', [(520, 198), (390, 198)], 'association', ('integrity', '1', 442, 174, 442, 204)),
-        ('RichRoleGraph', 'Integrity', [(238, 380), (238, 294)], 'association', ('integrity', '1', 194, 326, 260, 326)),
-        ('RichApplication', 'RichRoleGraph', [(520, 464), (410, 464)], 'association', ('graph', '1', 456, 440, 456, 470)),
-        ('RichApplication', 'IdentityRepository', [(925, 464), (1035, 464)], 'association', ('repository', '1', 980, 440, 980, 470)),
-        ('RichAccount', 'IdentityRepository', [(925, 224), (1228, 224), (1228, 368)], 'association', ('repository', '1', 1178, 336, 1250, 336)),
-        ('RichRoleGraph', 'IdentityRepository', [(280, 570), (280, 618), (1150, 618), (1150, 562)], 'association', ('repository', '1', 1102, 582, 1172, 582)),
-        ('MysqlIdentityRepository', 'IdentityRepository', [(1285, 665), (1285, 562)], 'realization'),
+        ('RichAccount', 'Integrity', [(545, 199), (240, 199), (240, 374)], 'association', ('integrity', '1', 198, 344, 262, 344)),
+        ('RichRoleGraph', 'Integrity', [(545, 749), (240, 749), (240, 546)], 'association', ('integrity', '1', 198, 566, 262, 566)),
+        ('RichApplication', 'RichRoleGraph', [(750, 574), (750, 654)], 'association', ('graph', '1', 714, 622, 772, 622)),
+        ('RichApplication', 'IdentityRepository', [(955, 448), (1070, 448)], 'association', ('repository', '1', 1014, 424, 1014, 454)),
+        ('RichAccount', 'IdentityRepository', [(955, 199), (1257, 199), (1257, 357)], 'association', ('repository', '1', 1206, 326, 1278, 326)),
+        ('RichRoleGraph', 'IdentityRepository', [(955, 724), (982, 724), (982, 524), (1070, 524)], 'association', ('repository', '1', 1026, 500, 1026, 530)),
+        ('MysqlIdentityRepository', 'IdentityRepository', [(1257, 658), (1257, 563)], 'realization'),
     ]
     class_diagram(
         'rich-model',
         '响应式满血模型类图（WebFlux + R2DBC）',
         '领域聚合直接持有 IdentityRepository 与 Integrity 端口，取消应用服务层，通过 Reactor 异步流自驱加载',
-        1480,
-        880,
+        1500,
+        900,
         'RichApplication',
         specs,
         edges,
@@ -1224,7 +1249,7 @@ def rich_diagram():
 def reactive_sequence():
     """图 10：GET /auth/me 响应式满血模型顺序图。"""
     participants = [
-        ('obj: HTTP 客户端', False),
+        ('obj: 调用者', False),
         ('auth: AuthenticationWebFilter', False),
         ('account: RichAccount', False),
         ('routes: IdentityRoutes', False),
@@ -1233,57 +1258,60 @@ def reactive_sequence():
         ('repo: IdentityRepository', False),
         (': ServerResponse', True),
     ]
-    positions = [122, 370, 618, 866, 1114, 1362, 1610, 1858]
+    positions = [126, 376, 626, 876, 1126, 1376, 1626, 1876]
     bars = {
-        0: [(200, 1020)],
-        1: [(218, 1008)],
-        2: [(274, 362)],
-        3: [(422, 916)],
-        4: [(464, 830)],
-        5: [(562, 810)],
-        6: [(318, 352), (512, 546), (596, 622), (684, 720), (776, 802)],
-        7: [(868, 904)],
+        0: [(198, 1238)],
+        1: [(216, 1222)],
+        2: [(266, 352)],
+        3: [(414, 1080)],
+        4: [(456, 1006)],
+        5: [(550, 876)],
+        6: [(304, 338), (498, 532), (588, 620), (692, 722), (748, 778), (824, 858), (900, 932), (954, 986)],
+        7: [(1032, 1066)],
     }
     fragments = [
         {
             'kind': 'alt',
             'guard': '[认证通过]',
-            'box': (28, 376, 1900, 620),
+            'box': (30, 370, 1940, 834),
             'tag_w': 68,
-            'guard_x': 144,
-            'divider': 938,
+            'guard_x': 146,
+            'divider': 1136,
             'else_guard': '[认证失败]',
-            'else_x': 144,
+            'else_x': 146,
         },
         {
             'kind': 'loop',
-            'guard': '[仍有待展开的启用角色层]',
-            'box': (1262, 636, 512, 108),
+            'guard': '[!pending.isEmpty() 按层展开角色]',
+            'box': (1276, 636, 470, 160),
             'tag_w': 74,
-            'guard_x': 1380,
+            'guard_x': 1394,
         },
     ]
     messages = [
-        (0, 1, 218, '1 GET /auth/me', 'sync'),
-        (1, 2, 274, '2 authenticate(id, cv)', 'sync'),
-        (2, 6, 318, '3 row = account(id)', 'sync', 990),
-        (1, 3, 422, '4 分发已认证请求', 'sync', 500),
-        (3, 4, 464, '5 current(user, code)', 'sync'),
-        (4, 6, 512, '6 app = application(code)', 'sync'),
-        (4, 5, 562, '7 access(userId, app)', 'sync'),
-        (5, 6, 596, '8 links = assigned(userId)', 'sync'),
-        (5, 6, 684, '9 edges = inheritance(frontier)', 'sync'),
-        (5, 6, 776, '10 grants(roleIds, appId)', 'sync'),
-        (3, 7, 868, '11 ServerResponse.ok()', 'sync', 1485),
-        (3, 0, 912, 'HTTP 200：身份、角色和权限', 'reply', 734),
-        (1, 0, 982, 'HTTP 401：UNAUTHORIZED', 'reply'),
+        (0, 1, 216, '1 filter(exchange, chain)', 'sync'),
+        (1, 2, 266, '2 user = authenticate(id, cv)', 'sync'),
+        (2, 6, 304, '3 row = account(id)', 'sync', 1000),
+        (1, 3, 414, '4 response = handle(request)', 'sync', 502),
+        (3, 4, 456, '5 result = current(user, code)', 'sync'),
+        (4, 6, 498, '6 target = application(code)', 'sync', 1255),
+        (4, 5, 550, '7 access = access(userId, target)', 'sync'),
+        (5, 6, 588, '8 links = assigned(userId)', 'sync'),
+        (5, 6, 692, '9 roles = roles(pending)', 'sync'),
+        (5, 6, 748, '10 edges = inheritance(enabled)', 'sync'),
+        (5, 6, 824, '11 grants = grants(roleIds, appId)', 'sync'),
+        (4, 6, 900, '12 res = resources(appId)', 'sync', 1255),
+        (4, 6, 954, '13 bound = bindings(resIds)', 'sync', 1255),
+        (3, 7, 1032, '14 builder = ok()', 'sync', 1500),
+        (1, 0, 1110, 'HTTP 200: CurrentVO', 'reply'),
+        (1, 0, 1180, 'HTTP 401: UNAUTHORIZED', 'reply'),
     ]
     sequence_diagram(
         'reactive-auth-me-sequence',
         'GET /auth/me 响应式满血模型顺序图',
         '编号表示订阅后的逻辑调用顺序；长执行条表示异步流逻辑范围，等待 R2DBC I/O 时不占住调用线程',
-        1990,
-        1068,
+        2010,
+        1276,
         participants,
         positions,
         bars,
@@ -1292,9 +1320,9 @@ def reactive_sequence():
         verify_sources=[
             ('IdentityRoutes', REACTIVE / 'api/IdentityRoutes.java', ['principal()', 'ok()']),
             ('RichAccount', REACTIVE / 'domain/RichAccount.java', ['authenticate()']),
-            ('RichApplication', REACTIVE / 'domain/RichApplication.java', ['current()']),
-            ('RichRoleGraph', REACTIVE / 'domain/RichRoleGraph.java', ['access()', 'loadNext()']),
-            ('IdentityRepository', REACTIVE / 'domain/IdentityRepository.java', ['account()', 'application()', 'assigned()', 'inheritance()', 'grants()']),
+            ('RichApplication', REACTIVE / 'domain/RichApplication.java', ['current()', 'boundCodes()']),
+            ('RichRoleGraph', REACTIVE / 'domain/RichRoleGraph.java', ['access()', 'loadNext()', 'readAccess()']),
+            ('IdentityRepository', REACTIVE / 'domain/IdentityRepository.java', ['account()', 'application()', 'assigned()', 'roles()', 'inheritance()', 'grants()', 'resources()', 'bindings()']),
         ],
     )
 
