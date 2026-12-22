@@ -39,9 +39,9 @@ class Canvas:
     def line(self,points,dashed=False,fill=LINE,width=2):
         if dashed:
             for a,b in zip(points,points[1:]):
-                length=math.dist(a,b);n=max(1,math.ceil(length/8))
-                for i in range(0,n,2):
-                    p=tuple(a[j]+(b[j]-a[j])*i/n for j in [0,1]);q=tuple(a[j]+(b[j]-a[j])*min(i+1,n)/n for j in [0,1]);self.d.line([p,q],fill=fill,width=width)
+                length=math.dist(a,b);seg_count=max(1,math.ceil(length/8))
+                for i in range(0,seg_count,2):
+                    p=tuple(a[j]+(b[j]-a[j])*i/seg_count for j in [0,1]);q=tuple(a[j]+(b[j]-a[j])*min(i+1,seg_count)/seg_count for j in [0,1]);self.d.line([p,q],fill=fill,width=width)
         else:self.d.line(points,fill=fill,width=width)
         self.svg.append(f'<polyline points="'+ ' '.join(f'{x},{y}' for x,y in points)+f'" fill="none" stroke="{fill}" stroke-width="{width}"'+(' stroke-dasharray="8 8"' if dashed else '')+'/>')
     def arrow(self,points,dashed=False,solid=False,triangle=False):
@@ -77,22 +77,22 @@ def segment_intersects_box(a,b,box):
 
 def assertEdgesClearOfBoxes(boxes,edges):
     for source,target,points in edges:
-        for node in boxes:
-            if node['name'] in [source,target]:continue
-            assert not any(segment_intersects_box(a,b,node['box']) for a,b in zip(points,points[1:])),('line crosses box',source,target,node['name'])
+        for box_node in boxes:
+            if box_node['name'] in [source,target]:continue
+            assert not any(segment_intersects_box(a,b,box_node['box']) for a,b in zip(points,points[1:])),('line crosses box',source,target,box_node['name'])
 
 manifest=[]
 def class_diagram(name,title,w,h,nodes,edges,center):
     assertNoOverlap(nodes);assertEdgesClearOfBoxes(nodes,edges)
     target=next(n for n in nodes if n['name']==center);x,y,bw,bh=target['box']
     assert abs((x+bw/2)-w/2)<w*.1 and abs((y+bh/2)-h/2)<h*.1,'Service not central'
-    for node in nodes:
-        p=SRC/node['source'];assert p.exists(),p
+    for src_node in nodes:
+        p=SRC/src_node['source'];assert p.exists(),p
         text=p.read_text(encoding='utf-8')
-        if node.get('external'):
+        if src_node.get('external'):
             assert 'import org.springframework.security.crypto.password.PasswordEncoder;' in text
-        else: assert re.search(r'\b(class|interface|record)\s+'+re.escape(node['class'])+r'\b',text),node['class']
-        for method in node.get('verify',[]):assert re.search(r'\b'+method+r'\s*\(',text),(node['class'],method)
+        else: assert re.search(r'\b(class|interface|record)\s+'+re.escape(src_node['class'])+r'\b',text),src_node['class']
+        for method in src_node.get('verify',[]):assert re.search(r'\b'+method+r'\s*\(',text),(src_node['class'],method)
     c=Canvas(w,h,title,'类和方法取自当前源码 · 实线标角色名为关联，虚线为依赖 · Service 位于中心')
     association_counts={}
     for source,target,points in edges:
@@ -109,15 +109,15 @@ def class_diagram(name,title,w,h,nodes,edges,center):
             a,b=points[0],points[1]
             if a[1]==b[1]:c.text((a[0]+b[0])/2,a[1]-25,role_name,15,anchor='middle')
             else:c.text(a[0]-10,(a[1]+b[1])/2,role_name,15,anchor='end')
-    for n in nodes:
-        x,y,bw,bh=n['box'];c.rect(x,y,bw,bh,BLUE if n['name']==center else '#f8fafc')
-        c.text(x+bw/2,y+15,('«interface» ' if n.get('interface') else '')+n['name'],23,True,'middle',max_width=bw-24)
+    for cls_node in nodes:
+        x,y,bw,bh=cls_node['box'];c.rect(x,y,bw,bh,BLUE if cls_node['name']==center else '#f8fafc')
+        c.text(x+bw/2,y+15,('«interface» ' if cls_node.get('interface') else '')+cls_node['name'],23,True,'middle',max_width=bw-24)
         c.line([(x,y+55),(x+bw,y+55)])
-        props=n.get('fields',[]);split=y+66+max(1,len(props))*27+10
+        props=cls_node.get('fields',[]);split=y+66+max(1,len(props))*27+10
         for i,line in enumerate(props or ['—']):c.text(x+14,y+67+i*27,line,17,max_width=bw-28)
         c.line([(x,split),(x+bw,split)])
-        for i,line in enumerate(n['methods']):
-            assert split+14+i*27+22<y+bh,('vertical overflow',n['name'])
+        for i,line in enumerate(cls_node['methods']):
+            assert split+14+i*27+22<y+bh,('vertical overflow',cls_node['name'])
             c.text(x+14,split+13+i*27,line,17,max_width=bw-28)
     c.save(name);manifest.append({'name':name,'type':'class','verifiedSourceClasses':[n['name'] for n in nodes],'checks':['noOverlap','edgesClearOfBoxes','serviceCentered','sourceMethodsExist','textFits']})
 
@@ -327,8 +327,8 @@ dual_nodes=[
  node('StructuredRoleGraphService',(35,410,470,280),'service/structured/rbac/StructuredRoleGraphService.java',['+ validate(Long, Long, Map): void','+ resolve(Node, Map): List<Path>','+ strategy(): String'],verify=['validate','resolve']),
  node('RoleGraph',(1300,410,530,280),'service/ddd/domain/model/RoleGraph.java',['+ assertCanInherit(Long, Long): void','+ effectivePaths(Node): List<Path>'],['- edges: Map<Long, List<Node>>'],verify=['assertCanInherit','effectivePaths']),
  node('RoleHierarchyService',(630,810,560,220),'service/rbac/RoleHierarchyService.java',['+ inherit(Long, Long): void','+ resolve(Role, Map): List<ResolvedRole>'],['- policy: RoleGraphUseCase'],verify=['inherit','resolve'])]
-for n in dual_nodes:
- if n['name'] in ['StructuredRoleGraphService','DddRoleGraphService']:n['implements']=['RoleGraphUseCase']
+for dual_node in dual_nodes:
+ if dual_node['name'] in ['StructuredRoleGraphService','DddRoleGraphService']:dual_node['implements']=['RoleGraphUseCase']
 class_diagram('class-dual-design','角色图算法双实现类图（结构化调用支线）',1860,1120,dual_nodes,[
  ('DddRoleGraphService','RoleGraphUseCase',[(910,410),(910,330)]),
  ('StructuredRoleGraphService','RoleGraphUseCase',[(270,410),(270,240),(630,240)]),
@@ -424,8 +424,8 @@ def full_structure():
  assertNoOverlap(nodes)
  c.line([(950,230),(950,300),(75,300)]);c.line([(950,300),(1878,300)])
  c.line([(1878,300),(1878,560),(75,560)])
- for i,n in enumerate(nodes):
-  x,y,w,h=n['box'];c.rect(x,y,w,h,BLUE);c.text(x+w/2,y+33,n['name'],24,True,'middle',max_width=w-24)
+ for i,chart_node in enumerate(nodes):
+  x,y,w,h=chart_node['box'];c.rect(x,y,w,h,BLUE);c.text(x+w/2,y+33,chart_node['name'],24,True,'middle',max_width=w-24)
   if i:c.line([(x+w/2,300 if i<=5 else 560),(x+w/2,y)])
  c.text(950,850,'过程组织：读取 → 校验 → 写入 → 结果转换；每个业务端口在 structured / ddd 中只装载一个实现。',19,anchor='middle')
  c.save('structure-full-system');manifest.append({'name':'structure-full-system','type':'structure-chart','checks':['noOverlap','sourceModulesMapped']})

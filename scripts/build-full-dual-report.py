@@ -23,11 +23,11 @@ s=s.replace('../design/images/','full-dual-diagrams/')
 def relative_url(path):
  return Path(os.path.relpath(path,out)).as_posix()
 def local_link(m):
- label,target=m[1],m[2]
- if target.startswith(('http:','https:','#')) or target.startswith('full-dual-diagrams/'):
+ link_label,link_target=m[1],m[2]
+ if link_target.startswith(('http:','https:','#')) or link_target.startswith('full-dual-diagrams/'):
   return m.group(0)
- resolved=(ROOT/'docs/phase-two'/target.split('#')[0]).resolve()
- return '['+label+']('+relative_url(resolved)+')'
+ resolved=(ROOT/'docs/phase-two'/link_target.split('#')[0]).resolve()
+ return '['+link_label+']('+relative_url(resolved)+')'
 s=re.sub(r'\[([^\]]+)\]\(([^)]+)\)',local_link,s)
 (out/'全业务双设计说明.md').write_text(s,encoding='utf-8')
 body=markdown.markdown(s,extensions=['tables','fenced_code','toc'])

@@ -20,12 +20,12 @@ routes = json.loads((ROOT/'target/first-review/routes.json').read_text(encoding=
 schema = json.loads((ROOT/'target/first-review/schema.json').read_text(encoding='utf-8'))
 
 
-def write(name, content):
-    (OUT/name).write_text(content.rstrip()+'\n', encoding='utf-8')
+def write(out_name, doc_content):
+    (OUT/out_name).write_text(doc_content.rstrip()+'\n', encoding='utf-8')
 
 
-def ref(name):
-    return {'$ref': '#/components/schemas/'+name}
+def ref(schema_name):
+    return {'$ref': '#/components/schemas/'+schema_name}
 
 
 def string(maximum=None, **extra):
@@ -41,8 +41,8 @@ def obj(properties, required=(), strict=False):
             **({'additionalProperties': False} if strict else {})}
 
 
-def array(name):
-    return {'type': 'array', 'items': ref(name)}
+def array(schema_name):
+    return {'type': 'array', 'items': ref(schema_name)}
 
 
 text = string()
@@ -106,10 +106,10 @@ examples = {
 operations = {}
 
 
-def add(verb,path,title,body,result,status=200,access='管理员',purpose=''):
-    key=(verb,path)
+def add(http_verb,route_path,op_title,op_body,op_result,http_status=200,op_access='管理员',op_purpose=''):
+    key=(http_verb,route_path)
     assert key not in operations, key
-    operations[key]=(title,body,result,status,access,purpose or title)
+    operations[key]=(op_title,op_body,op_result,http_status,op_access,op_purpose or op_title)
 
 
 add('POST','/api/auth/login','账号密码登录','Login',ref('Token'),access='公开',purpose='验证当前账号和密码后签发JWT；不创建登录会话，不在Token保存权限列表。')
@@ -253,12 +253,12 @@ spec={'openapi':'3.0.3','info':{'title':'Cdwy 统一权限管理系统 · RBAC1 
       'components':{'securitySchemes':{'bearerAuth':{'type':'http','scheme':'bearer','bearerFormat':'JWT'}},'schemas':schemas}}
 
 
-def check_refs(value):
-    if isinstance(value,dict):
-        if '$ref' in value:assert value['$ref'].removeprefix('#/components/schemas/') in schemas,value
-        for v in value.values():check_refs(v)
-    elif isinstance(value,list):
-        for v in value:check_refs(v)
+def check_refs(node_value):
+    if isinstance(node_value,dict):
+        if '$ref' in node_value:assert node_value['$ref'].removeprefix('#/components/schemas/') in schemas,node_value
+        for v in node_value.values():check_refs(v)
+    elif isinstance(node_value,list):
+        for v in node_value:check_refs(v)
 
 
 check_refs(spec)

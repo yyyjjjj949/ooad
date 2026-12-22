@@ -82,20 +82,23 @@ public abstract class ReactiveIdentityTestSupport {
   @BeforeAll
   protected void initializeSchemaAndMvcCrypto() throws Exception {
     Path root = Path.of("..").toAbsolutePath().normalize();
-    URLClassLoader loader = new URLClassLoader(new java.net.URL[] {root.resolve("target/classes").toUri().toURL()},
-        ReactiveIdentityTestSupport.class.getClassLoader());
-    Class<?> protection = loader.loadClass("com.cdwy.permission.infrastructure.integrity.Protection");
-    Class<?> jwtSettings = loader.loadClass("com.cdwy.permission.config.JwtSettings");
-    Object settings = jwtSettings.getConstructor(String.class, long.class).newInstance(JWT, 600L);
-    Class<?> jwtService = loader.loadClass("com.cdwy.permission.service.auth.JwtTokenService");
-    mvcTokenService = jwtService.getConstructor(jwtSettings).newInstance(settings);
-    issueTokenMethod = jwtService.getMethod("issue", Long.class, long.class, Collection.class);
-    StandardEnvironment environment = new StandardEnvironment();
-    environment.getPropertySources().addFirst(new MapPropertySource("generated-test-keys",
-        Map.of("permission.aes.key", AES, "permission.hmac.key", HMAC)));
-    mvcProtection = protection.getConstructor(org.springframework.core.env.Environment.class).newInstance(environment);
-    signMethod = protection.getMethod("sign", Object[].class);
-    encryptMethod = protection.getMethod("encrypt", String.class);
+    try (URLClassLoader loader =
+        new URLClassLoader(
+            new java.net.URL[] {root.resolve("target/classes").toUri().toURL()},
+            ReactiveIdentityTestSupport.class.getClassLoader())) {
+      Class<?> protection = loader.loadClass("com.cdwy.permission.infrastructure.integrity.Protection");
+      Class<?> jwtSettings = loader.loadClass("com.cdwy.permission.config.JwtSettings");
+      Object settings = jwtSettings.getConstructor(String.class, long.class).newInstance(JWT, 600L);
+      Class<?> jwtService = loader.loadClass("com.cdwy.permission.service.auth.JwtTokenService");
+      mvcTokenService = jwtService.getConstructor(jwtSettings).newInstance(settings);
+      issueTokenMethod = jwtService.getMethod("issue", Long.class, long.class, Collection.class);
+      StandardEnvironment environment = new StandardEnvironment();
+      environment.getPropertySources().addFirst(new MapPropertySource("generated-test-keys",
+          Map.of("permission.aes.key", AES, "permission.hmac.key", HMAC)));
+      mvcProtection = protection.getConstructor(org.springframework.core.env.Environment.class).newInstance(environment);
+      signMethod = protection.getMethod("sign", Object[].class);
+      encryptMethod = protection.getMethod("encrypt", String.class);
+    }
     String schema = Files.readString(root.resolve("docs/first-review/database-mysql.sql"));
     List<String> statements = Stream.of(schema.split(";"))
         .map(statement -> statement.replaceAll("(?m)^--.*$", "").trim()).filter(statement -> !statement.isEmpty()).toList();

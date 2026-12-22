@@ -5,6 +5,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.time.Instant;
 import java.util.*;
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.data.domain.Sort;
@@ -18,6 +20,8 @@ import org.springframework.web.servlet.HandlerMapping;
 @RequiredArgsConstructor
 @ConditionalOnProperty(name = "permission.mongo.enabled", havingValue = "true")
 public class MongoJournal implements OperationalLogUseCase {
+  private static final Logger LOG = LoggerFactory.getLogger(MongoJournal.class);
+
   private final MongoEventRepository repository;
   private final MongoTemplate mongo;
 
@@ -31,6 +35,12 @@ public class MongoJournal implements OperationalLogUseCase {
           r -> {
             Thread thread = new Thread(r, "mongo-journal");
             thread.setDaemon(true);
+            thread.setUncaughtExceptionHandler(
+                (failed, error) ->
+                    LOG.warn(
+                        "Mongo 日志异步线程异常终止: thread={}, error={}",
+                        failed.getName(),
+                        error.getClass().getSimpleName()));
             return thread;
           },
           new java.util.concurrent.ThreadPoolExecutor.DiscardPolicy());
