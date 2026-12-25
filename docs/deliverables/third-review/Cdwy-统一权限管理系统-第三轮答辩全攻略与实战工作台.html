@@ -1,0 +1,1839 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+<title>Cdwy 统一权限管理系统 · 第三轮检查答辩全攻略与实战工作台</title>
+<style>
+  :root {
+    --bg-canvas: #F5F2EB;
+    --bg-surface: #FFFFFF;
+    --bg-elevated: #FAF8F4;
+    --bg-subtle: #EDE9DF;
+    --bg-code: #161B22;
+    --text-primary: #14181F;
+    --text-secondary: #3E4756;
+    --text-muted: #687385;
+    --border-hairline: #DDD7CA;
+    --border-strong: #C2B9A7;
+    --accent-primary: #0B6E4F;
+    --accent-primary-soft: #E3F3ED;
+    --accent-primary-hover: #08543C;
+    --accent-amber: #B45309;
+    --accent-amber-soft: #FEF3C7;
+    --accent-crimson: #B91C1C;
+    --accent-crimson-soft: #FEE2E2;
+    --accent-blue: #1D4ED8;
+    --accent-blue-soft: #DBEAFE;
+    --mark-bg: #FDE047;
+    --mark-fg: #14181F;
+    --shadow-card: 0 2px 8px rgba(20, 24, 31, 0.05), 0 1px 2px rgba(20, 24, 31, 0.04);
+    --shadow-float: 0 18px 42px rgba(20, 24, 31, 0.16);
+    --font-serif: "Source Han Serif SC", "Noto Serif SC", "STSong", "Songti SC", Georgia, serif;
+    --font-sans: "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+    --font-mono: "JetBrains Mono", "Cascadia Code", Consolas, "Courier New", monospace;
+    --base-size: 15px;
+  }
+
+  html[data-theme="dark"] {
+    --bg-canvas: #0C1017;
+    --bg-surface: #141B26;
+    --bg-elevated: #1A2332;
+    --bg-subtle: #202B3C;
+    --bg-code: #090D13;
+    --text-primary: #ECF1F8;
+    --text-secondary: #B8C4D6;
+    --text-muted: #7F8EA4;
+    --border-hairline: #263246;
+    --border-strong: #374763;
+    --accent-primary: #10B981;
+    --accent-primary-soft: rgba(16, 185, 129, 0.14);
+    --accent-primary-hover: #34D399;
+    --accent-amber: #F59E0B;
+    --accent-amber-soft: rgba(245, 158, 11, 0.14);
+    --accent-crimson: #F87171;
+    --accent-crimson-soft: rgba(248, 113, 113, 0.15);
+    --accent-blue: #60A5FA;
+    --accent-blue-soft: rgba(96, 165, 250, 0.15);
+    --mark-bg: #F59E0B;
+    --mark-fg: #0C1017;
+    --shadow-card: 0 4px 14px rgba(0, 0, 0, 0.28);
+    --shadow-float: 0 22px 54px rgba(0, 0, 0, 0.6);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: var(--base-size); scroll-behavior: smooth; }
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--bg-canvas);
+    background-image: radial-gradient(var(--border-hairline) 0.85px, transparent 0.85px);
+    background-size: 22px 22px;
+    color: var(--text-primary);
+    line-height: 1.68;
+    min-height: 100vh;
+  }
+
+  mark {
+    background: var(--mark-bg);
+    color: var(--mark-fg);
+    padding: 0 3px;
+    border-radius: 3px;
+    font-weight: 600;
+  }
+
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.88em;
+    background: var(--bg-subtle);
+    color: var(--accent-primary);
+    padding: 1.5px 5px;
+    border-radius: 4px;
+    border: 1px solid var(--border-hairline);
+    overflow-wrap: anywhere;
+    word-break: normal;
+  }
+
+  /* Hero Command Header */
+  .hero {
+    background: var(--bg-surface);
+    border-bottom: 2px solid var(--accent-primary);
+    padding: 20px 28px 16px;
+    position: relative;
+  }
+  .hero-inner {
+    max-width: 1460px;
+    margin: 0 auto;
+  }
+  .hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .brand-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent-primary);
+    background: var(--accent-primary-soft);
+    padding: 3px 10px;
+    border-radius: 4px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .hero h1 {
+    font-family: var(--font-serif);
+    font-size: 1.68rem;
+    line-height: 1.28;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .hero-sub {
+    color: var(--text-secondary);
+    font-size: 0.92rem;
+    margin-top: 4px;
+  }
+  .quick-links {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .pill-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.82rem;
+    font-family: var(--font-mono);
+    text-decoration: none;
+    padding: 6px 11px;
+    border-radius: 6px;
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    border: 1px solid var(--border-strong);
+    transition: all 0.15s ease;
+    cursor: pointer;
+  }
+  .pill-link:hover {
+    border-color: var(--accent-primary);
+    color: var(--accent-primary);
+    transform: translateY(-1px);
+  }
+  .pill-link.primary {
+    background: var(--accent-primary);
+    color: #FFFFFF;
+    border-color: var(--accent-primary);
+    font-family: var(--font-sans);
+    font-weight: 600;
+  }
+  .pill-link.primary:hover {
+    background: var(--accent-primary-hover);
+    color: #FFFFFF;
+  }
+
+  /* Metrics Ribbon */
+  .stats-strip {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .stat-box {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-hairline);
+    border-left: 3px solid var(--accent-primary);
+    border-radius: 6px;
+    padding: 8px 11px;
+  }
+  .stat-label {
+    font-size: 0.74rem;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+  .stat-val {
+    font-family: var(--font-mono);
+    font-size: 1.08rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 1px 0;
+  }
+  .stat-note {
+    font-size: 0.72rem;
+    color: var(--text-secondary);
+    line-height: 1.35;
+  }
+
+  /* Sticky Control Bar */
+  .toolbar-wrap {
+    position: sticky;
+    top: 0;
+    z-index: 90;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border-strong);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  }
+  .toolbar {
+    max-width: 1460px;
+    margin: 0 auto;
+    padding: 10px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .nav-tabs {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .nav-tab {
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-secondary);
+    padding: 7px 13px;
+    border-radius: 6px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .nav-tab:hover {
+    background: var(--bg-subtle);
+    color: var(--text-primary);
+  }
+  .nav-tab.active {
+    background: var(--accent-primary);
+    color: #FFFFFF;
+  }
+  .tab-badge {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    padding: 1px 6px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.22);
+  }
+  .nav-tab:not(.active) .tab-badge {
+    background: var(--bg-subtle);
+    color: var(--text-muted);
+  }
+
+  .toolbar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    flex: 1;
+    justify-content: flex-end;
+  }
+  .search-box {
+    position: relative;
+    min-width: 260px;
+    max-width: 380px;
+    flex: 1;
+  }
+  .search-box input {
+    width: 100%;
+    padding: 7px 64px 7px 32px;
+    border-radius: 6px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    font-size: 0.86rem;
+    outline: none;
+  }
+  .search-box input:focus {
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 0 2px var(--accent-primary-soft);
+  }
+  .search-icon {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    pointer-events: none;
+  }
+  .search-kbd {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    background: var(--bg-subtle);
+    padding: 1px 6px;
+    border-radius: 4px;
+    border: 1px solid var(--border-hairline);
+    cursor: pointer;
+  }
+
+  .icon-btn {
+    border: 1px solid var(--border-strong);
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .icon-btn:hover {
+    border-color: var(--accent-primary);
+    color: var(--accent-primary);
+  }
+
+  /* Main Workspace Layout */
+  .workspace {
+    max-width: 1460px;
+    margin: 0 auto;
+    padding: 20px 28px 64px;
+  }
+  .view-panel { display: none; }
+  .view-panel.active { display: block; }
+
+  .qa-layout {
+    display: grid;
+    grid-template-columns: 270px minmax(0, 1fr);
+    gap: 22px;
+    align-items: start;
+  }
+
+  /* Left Sticky Sidebar */
+  .sidebar {
+    position: sticky;
+    top: 68px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: 10px;
+    padding: 14px;
+    box-shadow: var(--shadow-card);
+  }
+  .sidebar-title {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    font-weight: 700;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .cat-btn {
+    width: 100%;
+    text-align: left;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-secondary);
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 3px;
+    transition: all 0.12s;
+  }
+  .cat-btn:hover {
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+  }
+  .cat-btn.active {
+    background: var(--accent-primary-soft);
+    color: var(--accent-primary);
+    border-color: var(--accent-primary);
+    font-weight: 700;
+  }
+  .cat-count {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    background: var(--bg-subtle);
+    padding: 1px 7px;
+    border-radius: 10px;
+    color: var(--text-muted);
+    flex-shrink: 0;
+  }
+  .cat-btn.active .cat-count {
+    background: var(--accent-primary);
+    color: #FFFFFF;
+  }
+
+  .sidebar-divider {
+    height: 1px;
+    background: var(--border-hairline);
+    margin: 12px 0;
+  }
+  .progress-mini {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-hairline);
+    border-radius: 8px;
+    padding: 10px;
+    font-size: 0.8rem;
+  }
+  .bar-track {
+    height: 7px;
+    background: var(--bg-subtle);
+    border-radius: 4px;
+    overflow: hidden;
+    margin: 6px 0;
+  }
+  .bar-fill {
+    height: 100%;
+    background: var(--accent-primary);
+    width: 0%;
+    transition: width 0.25s ease;
+  }
+
+  /* Mode & Filter Sub-bar */
+  .sub-controls {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    box-shadow: var(--shadow-card);
+  }
+  .mode-group, .filter-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .group-label {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    font-weight: 700;
+    margin-right: 4px;
+  }
+  .seg-btn {
+    border: 1px solid var(--border-strong);
+    background: var(--bg-elevated);
+    color: var(--text-secondary);
+    padding: 5px 11px;
+    border-radius: 6px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.14s;
+  }
+  .seg-btn:hover {
+    border-color: var(--accent-primary);
+    color: var(--text-primary);
+  }
+  .seg-btn.active {
+    background: var(--accent-primary);
+    color: #FFFFFF;
+    border-color: var(--accent-primary);
+  }
+
+  /* Category Section Header */
+  .section-banner {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    border-left: 5px solid var(--accent-primary);
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin: 22px 0 14px;
+    box-shadow: var(--shadow-card);
+  }
+  .section-banner:first-child { margin-top: 0; }
+  .section-banner h2 {
+    font-family: var(--font-serif);
+    font-size: 1.22rem;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .sec-num {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    background: var(--accent-primary);
+    color: #FFFFFF;
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+  .section-summary {
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+    margin-bottom: 10px;
+  }
+  .must-show-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .must-chip {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    background: var(--bg-elevated);
+    border: 1px dashed var(--border-strong);
+    padding: 2px 8px;
+    border-radius: 4px;
+    color: var(--text-secondary);
+  }
+
+  /* Question Card */
+  .q-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: 10px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+    transition: border-color 0.15s;
+  }
+  .q-card:hover {
+    border-color: var(--border-strong);
+  }
+  .q-card.starred {
+    border-left: 4px solid var(--accent-amber);
+  }
+  .q-card.mastered {
+    border-left: 4px solid var(--accent-primary);
+  }
+  .q-head {
+    padding: 14px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    cursor: pointer;
+    background: var(--bg-surface);
+  }
+  .q-head-left { flex: 1; }
+  .q-meta {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+  .q-id {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--accent-primary);
+    background: var(--accent-primary-soft);
+    padding: 1px 7px;
+    border-radius: 4px;
+  }
+  .q-star-badge {
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 4px;
+  }
+  .q-star-3 {
+    background: var(--accent-crimson-soft);
+    color: var(--accent-crimson);
+  }
+  .q-star-2 {
+    background: var(--accent-blue-soft);
+    color: var(--accent-blue);
+  }
+  .q-tag {
+    font-size: 0.73rem;
+    color: var(--text-muted);
+    background: var(--bg-subtle);
+    padding: 1px 7px;
+    border-radius: 4px;
+  }
+  .q-title {
+    font-size: 1.02rem;
+    font-weight: 700;
+    line-height: 1.48;
+    color: var(--text-primary);
+  }
+  .q-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .act-chip {
+    border: 1px solid var(--border-hairline);
+    background: var(--bg-elevated);
+    color: var(--text-muted);
+    padding: 4px 8px;
+    border-radius: 5px;
+    font-size: 0.76rem;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .act-chip:hover { border-color: var(--border-strong); color: var(--text-primary); }
+  .act-chip.on-star {
+    background: var(--accent-amber-soft);
+    color: var(--accent-amber);
+    border-color: var(--accent-amber);
+  }
+  .act-chip.on-master {
+    background: var(--accent-primary-soft);
+    color: var(--accent-primary);
+    border-color: var(--accent-primary);
+  }
+
+  .q-body {
+    padding: 0 18px 16px;
+    border-top: 1px solid var(--border-hairline);
+    background: var(--bg-elevated);
+  }
+  .q-card.collapsed .q-body { display: none; }
+
+  /* Quiz Blind Mask */
+  .quiz-mask {
+    display: none;
+    margin-top: 12px;
+    padding: 24px;
+    border: 2px dashed var(--border-strong);
+    border-radius: 8px;
+    text-align: center;
+    cursor: pointer;
+    background: var(--bg-surface);
+    color: var(--text-secondary);
+    font-weight: 600;
+  }
+  .quiz-mask:hover {
+    border-color: var(--accent-primary);
+    color: var(--accent-primary);
+  }
+  body[data-mode="quiz"] .q-card:not(.revealed) .quiz-mask { display: block; }
+  body[data-mode="quiz"] .q-card:not(.revealed) .answer-content { display: none; }
+  body[data-mode="quick"] .deep-block { display: none; }
+
+  .quick-box {
+    margin-top: 14px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-left: 4px solid var(--accent-primary);
+    border-radius: 7px;
+    padding: 12px 15px;
+  }
+  .block-label {
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--accent-primary);
+    margin-bottom: 5px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .rich-text p { margin-bottom: 7px; }
+  .rich-text p:last-child { margin-bottom: 0; }
+  .rich-text ul, .rich-text ol { padding-left: 20px; margin: 5px 0 8px; }
+  .rich-text li { margin-bottom: 4px; }
+
+  .detail-box {
+    margin-top: 11px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: 7px;
+    padding: 12px 15px;
+    font-size: 0.93rem;
+  }
+  .detail-box .block-label { color: var(--text-secondary); }
+
+  .code-bar {
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-hairline);
+    border-radius: 6px;
+    padding: 7px 12px;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+  }
+
+  .followup-box {
+    margin-top: 11px;
+    background: var(--accent-amber-soft);
+    border: 1px solid rgba(180, 83, 9, 0.3);
+    border-radius: 7px;
+    padding: 11px 15px;
+    font-size: 0.91rem;
+  }
+  .followup-box .block-label { color: var(--accent-amber); }
+  .fu-item { margin-top: 8px; padding-top: 8px; border-top: 1px dashed rgba(180, 83, 9, 0.25); }
+  .fu-item:first-of-type { margin-top: 4px; padding-top: 0; border-top: none; }
+  .fu-q { font-weight: 700; color: var(--text-primary); margin-bottom: 3px; }
+  .fu-a { color: var(--text-secondary); }
+
+  /* Ops Command Playbook */
+  .ops-group {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow-card);
+  }
+  .ops-group-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+  .ops-group-head h3 {
+    font-family: var(--font-serif);
+    font-size: 1.12rem;
+  }
+  .target-badge {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    background: var(--accent-blue-soft);
+    color: var(--accent-blue);
+    padding: 3px 9px;
+    border-radius: 4px;
+    font-weight: 600;
+  }
+  .cmd-card {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-hairline);
+    border-radius: 8px;
+    padding: 13px 15px;
+    margin-bottom: 12px;
+  }
+  .cmd-card:last-child { margin-bottom: 0; }
+  .cmd-title {
+    font-weight: 700;
+    font-size: 0.94rem;
+    margin-bottom: 8px;
+  }
+  .cmd-pre-wrap {
+    position: relative;
+    background: var(--bg-code);
+    color: #E6EDF3;
+    border-radius: 7px;
+    padding: 11px 92px 11px 14px;
+    font-family: var(--font-mono);
+    font-size: 0.83rem;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+  .copy-btn {
+    position: absolute;
+    right: 8px;
+    top: 8px;
+    background: var(--accent-primary);
+    color: #FFFFFF;
+    border: none;
+    padding: 5px 11px;
+    border-radius: 5px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .copy-btn:hover { background: var(--accent-primary-hover); }
+  .cmd-meta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 9px;
+    font-size: 0.84rem;
+  }
+  .cmd-expect, .cmd-tip {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: 6px;
+    padding: 8px 11px;
+    white-space: pre-line;
+  }
+  .cmd-tip {
+    border-left: 3px solid var(--accent-amber);
+  }
+
+  /* Data Tables (Code Map & Matrices) */
+  .matrix-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow-card);
+    overflow-x: auto;
+  }
+  .matrix-card h3 {
+    font-family: var(--font-serif);
+    font-size: 1.15rem;
+    margin-bottom: 6px;
+  }
+  .matrix-sub {
+    font-size: 0.86rem;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+  }
+  table.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.86rem;
+  }
+  table.data-table th, table.data-table td {
+    border: 1px solid var(--border-hairline);
+    padding: 9px 11px;
+    text-align: left;
+    vertical-align: top;
+  }
+  table.data-table th {
+    background: var(--bg-subtle);
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+  table.data-table tr:nth-child(even) td {
+    background: var(--bg-elevated);
+  }
+  .copy-inline {
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    color: var(--accent-primary);
+    background: var(--accent-primary-soft);
+    padding: 2px 8px;
+    border-radius: 4px;
+    border: 1px solid transparent;
+  }
+  .copy-inline:hover {
+    border-color: var(--accent-primary);
+  }
+
+  /* Checklist & Scratchpad View */
+  .check-grid {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+  .check-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 13px 14px;
+    border: 1px solid var(--border-hairline);
+    border-radius: 8px;
+    margin-bottom: 10px;
+    background: var(--bg-elevated);
+    cursor: pointer;
+    transition: all 0.14s;
+  }
+  .check-row.done {
+    background: var(--accent-primary-soft);
+    border-color: var(--accent-primary);
+  }
+  .check-row input[type="checkbox"] {
+    width: 19px;
+    height: 19px;
+    margin-top: 3px;
+    accent-color: var(--accent-primary);
+    cursor: pointer;
+  }
+  .memo-area {
+    width: 100%;
+    min-height: 320px;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    font-size: 0.86rem;
+    line-height: 1.6;
+    resize: vertical;
+  }
+
+  /* Random Spot-Check Modal */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 14, 20, 0.72);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    background: var(--bg-surface);
+    border: 2px solid var(--accent-primary);
+    border-radius: 12px;
+    max-width: 860px;
+    width: 100%;
+    max-height: 88vh;
+    overflow-y: auto;
+    padding: 22px 24px;
+    box-shadow: var(--shadow-float);
+  }
+  .timer-pill {
+    font-family: var(--font-mono);
+    font-size: 1.05rem;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 6px;
+    background: var(--accent-primary-soft);
+    color: var(--accent-primary);
+  }
+  .timer-pill.warn {
+    background: var(--accent-crimson-soft);
+    color: var(--accent-crimson);
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 22px;
+    right: 22px;
+    background: var(--text-primary);
+    color: var(--bg-surface);
+    padding: 9px 16px;
+    border-radius: 7px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: all 0.2s ease;
+    z-index: 300;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 1080px) {
+    .stats-strip { grid-template-columns: repeat(3, 1fr); }
+    .qa-layout { grid-template-columns: 1fr; }
+    .sidebar { position: static; }
+    .check-grid, .cmd-meta { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    .stats-strip { grid-template-columns: repeat(2, 1fr); }
+    .hero, .toolbar, .workspace { padding-left: 14px; padding-right: 14px; }
+  }
+  @media print {
+    .toolbar-wrap, .sidebar, .sub-controls, .quick-links, .q-actions { display: none !important; }
+    .qa-layout { grid-template-columns: 1fr; }
+    .q-card.collapsed .q-body { display: block !important; }
+    body[data-mode="quick"] .deep-block { display: block !important; }
+  }
+</style>
+</head>
+<body data-mode="deep">
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-top">
+      <div>
+        <div class="brand-eyebrow">OOAD &amp; JavaEE · Third Review Tactical Console · 100% Offline Ready</div>
+        <h1 id="doc-title"></h1>
+        <p class="hero-sub" id="doc-sub"></p>
+      </div>
+      <div class="quick-links">
+        <button class="pill-link primary" id="btn-random-quiz">🎲 随机抽题突击自测</button>
+        <a class="pill-link" href="http://120.46.213.158:8080/" target="_blank" rel="noopener">🟢 权限台账 :8080</a>
+        <a class="pill-link" href="http://124.70.102.248/" target="_blank" rel="noopener">🔵 课程系统 :80</a>
+        <a class="pill-link" href="https://gitee.com/W2097382371/nified-permission-system" target="_blank" rel="noopener">📦 Gitee 仓库</a>
+      </div>
+    </div>
+    <div class="stats-strip" id="stats-strip"></div>
+  </div>
+</header>
+
+<div class="toolbar-wrap">
+  <div class="toolbar">
+    <nav class="nav-tabs" id="main-tabs">
+      <button class="nav-tab active" data-view="qa">📚 全量答辩题库 <span class="tab-badge" id="badge-qa-count">0</span></button>
+      <button class="nav-tab" data-view="ops">💻 现场实操命令台 <span class="tab-badge" id="badge-ops-count">0</span></button>
+      <button class="nav-tab" data-view="codemap">🧭 源码与文档秒开地图 <span class="tab-badge" id="badge-map-count">0</span></button>
+      <button class="nav-tab" data-view="matrices">📊 四范式 / 七原则 / 技术栈矩阵</button>
+      <button class="nav-tab" data-view="checklist">✅ 检查打勾单 &amp; 备忘 <span class="tab-badge" id="badge-check-progress">0/7</span></button>
+    </nav>
+    <div class="toolbar-right">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="global-search" placeholder="搜关键词 / 类名 / 命令 / FR编号 / 原则 (按 / 聚焦)..." autocomplete="off">
+        <span class="search-kbd" id="btn-clear-search" title="清空搜索">ESC</span>
+      </div>
+      <button class="icon-btn" id="btn-font-dec" title="缩小字号">A-</button>
+      <button class="icon-btn" id="btn-font-inc" title="放大字号">A+</button>
+      <button class="icon-btn" id="btn-theme" title="切换亮色投影/暗色护眼">🌙 暗色</button>
+    </div>
+  </div>
+</div>
+
+<main class="workspace">
+  <!-- VIEW 1: Q&A BANK -->
+  <section class="view-panel active" id="view-qa">
+    <div class="qa-layout">
+      <aside class="sidebar">
+        <div class="sidebar-title">
+          <span>七大检查项导航</span>
+          <span id="visible-q-counter" style="font-family:var(--font-mono)"></span>
+        </div>
+        <div id="cat-nav-list"></div>
+        <div class="sidebar-divider"></div>
+        <div class="progress-mini">
+          <div style="display:flex;justify-content:space-between;font-weight:700;">
+            <span>题库掌握进度</span>
+            <span id="mastery-text" style="font-family:var(--font-mono)">0 / 0</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" id="mastery-bar"></div></div>
+          <div style="color:var(--text-muted);font-size:0.74rem;display:flex;justify-content:space-between;">
+            <span>⭐ 重点必背: <strong id="starred-count">0</strong></span>
+            <span style="cursor:pointer;text-decoration:underline;" id="btn-reset-progress">重置标记</span>
+          </div>
+        </div>
+      </aside>
+
+      <div>
+        <div class="sub-controls">
+          <div class="mode-group">
+            <span class="group-label">答辩视图：</span>
+            <button class="seg-btn" data-setmode="quick">⚡ 现场速答（30秒核心+类名）</button>
+            <button class="seg-btn active" data-setmode="deep">📖 深度全解（含原理+连环追问）</button>
+            <button class="seg-btn" data-setmode="quiz">🎯 盲测背诵（遮罩自测）</button>
+          </div>
+          <div class="filter-group">
+            <span class="group-label">筛选：</span>
+            <button class="seg-btn active" data-qfilter="all">全部</button>
+            <button class="seg-btn" data-qfilter="star3">★★★ 必问</button>
+            <button class="seg-btn" data-qfilter="unmastered">待掌握</button>
+            <button class="seg-btn" data-qfilter="starred">⭐ 重点</button>
+            <button class="icon-btn" id="btn-toggle-all">全部折叠</button>
+          </div>
+        </div>
+        <div id="qa-container"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 2: LIVE OPS COMMANDS -->
+  <section class="view-panel" id="view-ops">
+    <div id="ops-container"></div>
+  </section>
+
+  <!-- VIEW 3: CODE & DOC LOCATOR -->
+  <section class="view-panel" id="view-codemap">
+    <div class="matrix-card">
+      <h3>🧭 源码与设计文档秒开地图（点击绿色类名一键复制，去 IDEA 连按两下 Shift 秒开）</h3>
+      <p class="matrix-sub">当老师现场要求“打开你们的 RBAC2 开闭原则代码 / Redis 缓存失效代码 / MongoDB 异步队列 / WebFlux 满血模型 / 测试代码”时，无需翻目录树，直接在此定位。</p>
+      <div style="margin-bottom:12px;display:flex;gap:6px;flex-wrap:wrap;" id="map-cat-filters"></div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th style="width:110px;">检查项</th>
+            <th style="width:230px;">类名 / 文件名（点击复制）</th>
+            <th style="width:320px;">仓库相对路径</th>
+            <th>现场走读核心看点</th>
+          </tr>
+        </thead>
+        <tbody id="codemap-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- VIEW 4: COMPARISON MATRICES -->
+  <section class="view-panel" id="view-matrices">
+    <div class="matrix-card">
+      <h3>一、结构化设计 · 领域驱动设计（DDD）· 满血模型（FullPower）· 函数式设计 全景对比表</h3>
+      <p class="matrix-sub">对应检查项 4、6 及评分标准第 3 条（同 HTTP 契约、同 MySQL 14 张业务表下的四种设计范式对照）。</p>
+      <table class="data-table" id="tbl-paradigms"></table>
+    </div>
+    <div class="matrix-card">
+      <h3>二、面向对象七大设计原则（SRP / OCP / LSP / ISP / DIP / LoD / CRP）源码证据与边界表</h3>
+      <p class="matrix-sub">对应检查项 4、5、6（每条原则均绑定真实生产类名，并如实陈述工程权衡边界）。</p>
+      <table class="data-table" id="tbl-principles"></table>
+    </div>
+    <div class="matrix-card">
+      <h3>三、7 大限定 Spring 技术栈 + 代码中全部 JavaEE 与工程技术核查清单</h3>
+      <p class="matrix-sub">对应检查项 7 及评分标准“在 JavaEE 平台技术部分会提问到代码中所有用到的技术”。</p>
+      <table class="data-table" id="tbl-spring"></table>
+    </div>
+  </section>
+
+  <!-- VIEW 5: LIVE CHECKLIST & MEMO -->
+  <section class="view-panel" id="view-checklist">
+    <div class="check-grid">
+      <div class="matrix-card" style="margin-bottom:0;">
+        <h3>✅ 老师现场检查 7 项流程打勾单（自动本地保存）</h3>
+        <p class="matrix-sub">按检查表顺序逐项给老师演示核验，点击即可打勾标记完成状态。</p>
+        <div id="live-checklist-items"></div>
+      </div>
+      <div class="matrix-card" style="margin-bottom:0;">
+        <h3>📝 答辩现场个人速记便签（仅保存在本机浏览器 localStorage）</h3>
+        <p class="matrix-sub">可提前记下 SSH 登录节点别名、测试工号（如 SG000001 / SG000002）、小组成员分工顺序等。</p>
+        <textarea class="memo-area" id="defense-memo" placeholder="在此输入现场备忘（自动保存，不联网）：&#10;1. 权限系统公网：http://120.46.213.158:8080/&#10;2. 课程系统公网：http://124.70.102.248/&#10;3. Swarm 权限栈节点：CDWY3 (hcss-ecs-a955)&#10;4. Swarm 课程栈节点：CDWY4 (hcss-ecs-1488)&#10;5. 总公司工号默认教师角色，分公司工号默认学生角色..."></textarea>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Random Quiz Modal -->
+<div class="modal-backdrop" id="quiz-modal">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border-hairline);">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span style="font-weight:700;font-size:1.05rem;">🎲 模拟老师突击提问（限时 60 秒口述）</span>
+        <span class="timer-pill" id="quiz-timer">01:00</span>
+      </div>
+      <button class="icon-btn" id="btn-close-modal">✕ 关闭</button>
+    </div>
+    <div id="modal-q-content"></div>
+    <div style="margin-top:16px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+      <div style="display:flex;gap:8px;">
+        <button class="pill-link primary" id="btn-modal-reveal">👁️ 揭晓参考答案</button>
+        <button class="pill-link" id="btn-modal-master">✅ 标记已掌握并抽下一题</button>
+      </div>
+      <button class="pill-link" id="btn-modal-next">🔄 换一题</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">已复制到剪贴板</div>
+
+<script>
+const DATA = {"meta":{"title":"Cdwy 统一权限管理系统 · 第三轮检查答辩全攻略与实战工作台","subtitle":"覆盖 7 大检查项 · 50 道核心母题与连环追问全解 · 现场命令一键复制 · 源码秒开地图","group":"Cdwy 小组（温家正、姚景云、杜奕含、陈浩贤）","date":"2026-12-23 答辩专用版","rbacUrl":"http://120.46.213.158:8080/","courseUrl":"http://124.70.102.248/","giteeUrl":"https://gitee.com/W2097382371/nified-permission-system","stats":[{"label":"Swarm 双栈服务","value":"5 + 4","note":"cdwy 栈 5 服务 (CDWY3) · course-project 栈 4 服务 (CDWY4)"},{"label":"功能与非功能需求","value":"51 FR + 12 NFR","note":"FR-01~51 每项均覆盖正常/异常等价类与边界值"},{"label":"自动化测试总数","value":"662+ 项","note":"主工程 587(+1) · 响应式 23 · 浏览器 E2E 52 (0 失败)"},{"label":"JaCoCo 覆盖率","value":"98.21% / 89.62%","note":"行覆盖 4,016/4,089 · 分支覆盖 1,494/1,667"},{"label":"Redis 读缓存提速","value":"200.6 → 2.6 ms","note":"1万员工规模 /auth/me 耗时下降 98.7%（39 触发器维护版本）"},{"label":"MySQL 物理表","value":"14 + 1 张","note":"14 张业务与审计表 (17 外键) + 1 张 sys_data_version 版本表"}]},"checklist":[{"id":"C1","num":"1","title":"Docker Swarm 上的服务部署情况","shortTitle":"1. Swarm 部署","summary":"5 节点 Swarm 集群双栈隔离部署：权限栈 cdwy（5 服务，CDWY3）与课程栈 course-project（4 服务，CDWY4）；双 overlay 网络（javaee-proxy 共享业务网 + rbac-data 内部 IPsec 加密数据网）；6 个外部 Docker Secret（configtree 注入）；stop-first 滚动更新与失败自动回滚。","mustShow":["docker node ls & docker stack ls","docker stack services cdwy / course-project","deploy/stack.yml 网络隔离与 Secret 配置","deploy/permission/nginx/default.conf 同源只读分流规则"]},{"id":"C2","num":"2","title":"课程管理系统前端和权限管理系统的前端运行情况，打开权限系统后端日志、查看 Redis 数据、查看 MongoDB 数据","shortTitle":"2. 双前端与日志/Redis/Mongo","summary":"演示权限台账（自带工作台、用户三合一弹窗、全库启停、RBAC1 继承与 RBAC2 约束）与课程系统（1万名测试账号、跨系统撤权下一次请求即生效、统一会话退出）；实时查看后端 Logback 分层日志（含 menu= 菜单标记）、redis-cli 查看 permission-reads 缓存与提交后清空、mongosh 查看 permission_logs.request_events 脱敏事件。","mustShow":["权限台账 8080 与课程系统 80 登录联调","docker service logs -f cdwy_rbac-backend 看 [menu=...]","redis-cli 看 KEYS * / TTL / GET 及写操作即时清空","mongosh 看 db.request_events.find().sort({at:-1}).limit(5)"]},{"id":"C3","num":"3","title":"需求规格说明书对于需求的描述，权限管理系统前后端测试代码","shortTitle":"3. 需求规格与测试代码","summary":"01-requirements.adoc 规范定义 FR-01~51 与 NFR-01~12；后端一需求一测试类（Fr01~Fr51），用 @Tag(\"等价类\"/\"边界值\"/\"异常\") 严格划分正常空间与异常空间；Ddd* 子类复用同一套测试跑通双路线，Cached* 子类开启真实 Mongo/Redis 重跑；前端 8 个 Playwright E2E 脚本覆盖双路线各 26 项。","mustShow":["docs/third-review/01-requirements.adoc","docs/third-review/04-test-traceability.adoc 追踪矩阵","src/test/.../requirements/Fr01~Fr51 & ddd/ & cache/","frontend-access-registry/tests/*.test.cjs"]},{"id":"C4","num":"4","title":"权限管理系统设计文档是否描述了系统体系结构、领域模型、三种（四种）设计的对比分析、七大设计原则的分析","shortTitle":"4. 详细设计文档四要素","summary":"03-detailed-design.adoc 对齐课程工程体例：第 2 章系统体系结构（运行时拓扑 + 逻辑分层包图）、第 3 章统一领域模型（DDD 13 对象 + RBAC2 策略图 + FullPower 类图 + Stereotype 规范）、第 4 章四种设计深度对比（含 GET /auth/me 三方类图与顺序图 + 函数式视角）、第 5 章七大设计原则与 GRASP 源码举证。","mustShow":["docs/third-review/03-detailed-design.adoc","10 张自动几何校验零交叉 UML/架构 SVG/PNG 图","GET /auth/me 三套类图与顺序图同题对比","七大原则（重点 OCP 在 RBAC2 中的落地）与建模边界"]},{"id":"C5","num":"5","title":"代码的体系结构是否清晰合理","shortTitle":"5. 代码体系结构合理性","summary":"主工程坚持“先分层、后分模块”顶层包结构，Controller 只依赖 service.port 用例接口；DDD 应用层与领域层零 JPA/Entity 耦合，领域层零 Spring 依赖；响应式模块三层分离且排除 spring-jdbc；由 DualDesignBoundaryTests（ArchUnit 1.5.1）与 RichRoleGraphTest 自动静态扫描守护。","mustShow":["src/main/java/com/cdwy/permission 顶层包拓扑","service/port 用例端口与 service/ddd 纯净领域包","DualDesignBoundaryTests.java (ArchUnit 字节码扫描)","RichRoleGraphTest.java (零阻塞调用静态扫描)"]},{"id":"C6","num":"6","title":"结构化设计，DDD 设计，Fullpower 设计（含函数式、RBAC2 约束、加密与 HMAC 防篡改）","shortTitle":"6. 结构化 / DDD / Fullpower","summary":"12 个业务模块同步提供结构化（事务脚本 + JPA 实体）与 DDD（充血聚合 + 8 仓储端口/适配器 + RBAC2 AssignmentConstraint 策略模式）双实现；5 条高频只读接口另在 reactive-identity-service 以 FullPower 满血聚合（RichAccount / RichApplication / RichRoleGraph 直接持有端口自驱展开）+ 函数式流实现。","mustShow":["ApplicationIdentityService vs DddApplicationIdentityService vs RichApplication","DutyService (switch) vs ConstraintPolicy + AssignmentConstraint (策略多态)","Protection + EncryptedText (AES-GCM) + SignatureListener (HMAC)","RichRoleGraph.access() 中 Mono.expand() 异步广度优先展开"]},{"id":"C7","num":"7","title":"代码是否用约定的 Spring 技术栈实现（及代码中所有 JavaEE 平台技术提问）","shortTitle":"7. Spring 约定技术栈全解","summary":"严格限定使用 7 大约定技术栈：Spring MVC、Spring WebFlux、Spring Data JPA、Spring Data MongoDB、Spring Data R2DBC、Spring Cache (Redis)、Spring Security；配套掌握 Java 21、Spring Boot 4.0.8 (Jackson 3)、JJWT 0.12.6、CloneFactory 0.0.2 + Lombok 编译顺序、Spring AOP、Actuator、悲观锁、自研 StAX XlsxReader 与 ArchUnit。","mustShow":["pom.xml 与 reactive-identity-service/pom.xml","SecurityConfig (MVC) 与 ReactiveIdentityConfiguration (WebFlux)","ReadCacheConfig + ReadCacheAspect + ReadSnapshot + ReadCacheEviction","MongoLoggingConfig + MongoJournal + LayerLoggingAspect"]}],"opsPlaybook":[{"group":"一、Docker Swarm 集群与双栈部署核验（对应检查项 1）","target":"Swarm 管理节点 / CDWY3 (hcss-ecs-a955) / CDWY4 (hcss-ecs-1488)","items":[{"title":"查看 Swarm 5 节点状态与两个部署栈（cdwy 与 course-project）","cmd":"docker node ls && echo '---' && docker stack ls","expect":"看到 5 个 Swarm Ready/Active 节点；看到 cdwy（5 个服务）与 course-project（4 个服务）两个 Stack。","tip":"口播要点：权限栈固定在带 cdwy.rbac=true 标签的 CDWY3 节点，课程栈固定在带 cdwy.course=true 标签的 CDWY4 节点，保证本地构建镜像与数据卷不漂移。"},{"title":"查看权限系统栈与课程系统栈的服务副本、镜像版本与所在节点","cmd":"docker stack services cdwy && echo '---' && docker stack services course-project && echo '---' && docker stack ps cdwy --filter desired-state=running","expect":"cdwy 栈 5 个服务（rbac-frontend / rbac-backend / rbac-reactive / rbac-mongo / rbac-redis）均为 1/1 Running；course-project 栈 4 个服务（frontend / backend / redis / prometheus）均为 1/1 Running。","tip":"口播要点：课程系统后端直接使用老师 12-14 发布的官方镜像 course-mgt-backend:0.0.1，零代码入侵，通过 IDENTITY_BASE_URL 指向 rbac-backend:18081。"},{"title":"查看容器健康检查（healthy）状态、内存限制与网络隔离","cmd":"docker ps --format 'table {{.Names}}\\t{{.Status}}\\t{{.Ports}}' && echo '---' && docker network ls | grep -E 'javaee-proxy|rbac-data'","expect":"各容器状态均显示 (healthy)；看到外部共享 overlay 网络 javaee-proxy 与内部加密 overlay 网络 rbac-data。","tip":"口播要点：rbac-mongo 与 rbac-redis 仅挂载在 internal+encrypted 的 rbac-data 网段上，外网与其他栈容器均无法直连。"}]},{"group":"二、打开权限系统后端实时日志（对应检查项 2 · 看菜单切换与分层日志）","target":"Swarm 管理节点 或 CDWY3 节点","items":[{"title":"实时跟踪权限系统后端日志（前端切换菜单时立即刷出 menu= 标记）","cmd":"docker service logs -f --tail 60 cdwy_rbac-backend","expect":"2026-12-23 ... INFO [a1b2c3d4] [menu=users] [user=1] ... RequestLoggingFilter : 请求开始 GET /api/users 菜单=users\n... [Controller] list(...) 完成，耗时 x ms\n... [Service] / [DDD-Application] list(...) 完成，耗时 x ms","tip":"现场配合动作：一边开着这个终端，一边在浏览器权限台账点击左侧「用户」「角色」「职责约束」，老师能实时看到 [menu=...] 随点击变化，且密码/Token 参数全部显示为 ***。"},{"title":"查看 Swarm 挂载卷中的滚动日志文件（/app/logs/permission.log）","cmd":"docker exec $(docker ps -qf name=cdwy_rbac-backend) ls -lh /app/logs/ && docker exec $(docker ps -qf name=cdwy_rbac-backend) tail -n 30 /app/logs/permission.log","expect":"看到 /app/logs/permission.log（单文件上限 20MB，保留 14 天，总上限 500MB）及完全一致的 MDC 请求日志。","tip":"口播要点：logback-spring.xml 通过 <springProfile name=\"swarm\"> 在容器环境下同时输出控制台与 RollingFileAppender。"}]},{"group":"三、查看 Redis 读缓存数据情况与事务驱逐演示（对应检查项 2）","target":"CDWY3 节点（cdwy_rbac-redis 容器所在节点）","items":[{"title":"一键查看当前 Redis 中的缓存键数量、键名列表与内存统计","cmd":"docker exec -it $(docker ps -qf name=cdwy_rbac-redis) redis-cli KEYS 'permission-reads*'","expect":"展示形如 \"permission-reads::structured:1:current:<64位HMAC>:<64位SHA256版本>\" 的缓存键列表（若刚做过写操作或超过 5 分钟无跨域/课程系统读请求则为空）。","tip":"关键提醒：权限台账同源点击 /api/me/menu 无 Origin 头，Nginx 默认分流给了 WebFlux (rbac-reactive)；课程系统登录访问或带 Origin 请求会走 MVC 并立即填充 Redis！"},{"title":"进入 redis-cli 交互式查看某个缓存键的 TTL（5分钟过期）与 JSON 明文值","cmd":"docker exec -it $(docker ps -qf name=cdwy_rbac-redis) redis-cli","expect":"进入交互终端后依次输入：\n1) KEYS *\n2) TTL \"复制上面看到的完整Key\"   (返回 0~300 秒)\n3) GET \"复制上面看到的完整Key\"   (返回无 Java 类名污染的纯 JSON 字符串)","tip":"口播要点：使用 StringRedisSerializer 序列化纯 JSON，TTL 300 秒；紧接着去网页上修改任意角色/授权再回来敲 KEYS *，会看到 ReadCacheEviction 在事务提交后把旧缓存清空为 (empty array)！"},{"title":"（加分演示）现场用 curl 直观展示响应头 X-Read-Cache: MISS → HIT","cmd":"TOKEN='<替换为登录拿到的Bearer_Token>' && curl -i -s -H \"Origin: http://124.70.102.248\" -H \"Authorization: Bearer $TOKEN\" http://120.46.213.158:8080/api/me/menu | grep -E 'HTTP/|X-Read-Cache|X-Request-Id'","expect":"第 1 次执行输出 X-Read-Cache: MISS；紧接着第 2 次执行输出 X-Read-Cache: HIT！","tip":"如果老师问怎么证明这次请求真的命中了 Redis 读缓存，直接指响应头里的 X-Read-Cache: HIT，或者去课程系统点两次刷新看 Redis KEYS *。"}]},{"group":"四、查看 MongoDB 日志数据情况（对应检查项 2）","target":"CDWY3 节点（cdwy_rbac-mongo 容器所在节点）","items":[{"title":"查看 MongoDB permission_logs 库集合、总条数及最新 5 条事件文档","cmd":"docker exec -it $(docker ps -qf name=cdwy_rbac-mongo) mongosh --quiet permission_logs --eval \"print('Total:', db.request_events.countDocuments()); printjson(db.request_events.find().sort({at:-1}).limit(5).toArray())\"","expect":"输出总文档数及最新 5 条文档，包含 requestId、menu（menu-xxx摘要或-）、actorId、actorName（user-1 脱敏格式）、systemCode（rbac 或 app-xxx摘要）、httpMethod、path（路由模板如 /api/users/{id}）、kind（REQUEST/LAYER/AUDIT）、operation、elapsedMs、status、at。","tip":"口播要点：① 不存请求体、查询参数和真实姓名，防敏感数据泄露与日志注入；② path 记录 Spring MVC 路由模板而非原始 URL；③ 512 容量有界单线程异步队列写入，Mongo 故障不阻塞主业务。"},{"title":"按事件类别（REQUEST / LAYER / AUDIT）聚合统计 MongoDB 日志分布","cmd":"docker exec -it $(docker ps -qf name=cdwy_rbac-mongo) mongosh --quiet permission_logs --eval \"printjson(db.request_events.aggregate([{\\$group:{_id:'\\$kind', count:{\\$sum:1}}}]).toArray())\"","expect":"看到 REQUEST（HTTP 请求级）、LAYER（Controller/Service/DDD/Infrastructure 分层耗时级）、AUDIT（业务审计调用级）三类事件的真实统计数量。","tip":"也可同步在权限台账前端打开审计/运维日志接口 GET /api/observability/logs?kind=REQUEST&page=1&pageSize=20 展示分页查询。"}]},{"group":"五、查看数据库加密密文、触发器版本表与防篡改巡检（防突击抽查）","target":"可连接 lab_mysql 的节点","items":[{"title":"查看 sys_user 表中 AES-GCM 加密的姓名/电话（v1: 前缀）与 HMAC-SHA256 签名列","cmd":"SELECT id, display_name, phone, enabled, credential_version, LEFT(signature, 24) AS sig_prefix FROM sys_user LIMIT 5;","expect":"display_name 与非空 phone 均为 'v1:...' 随机 IV 密文（同名亦不同密文）；signature 为 64 位十六进制 HMAC-SHA256 签名。","tip":"同时可查 SELECT * FROM sys_data_version; 展示 13 张授权相关表的 UUID_SHORT() 实时版本号，以及 SHOW TRIGGERS; 展示 39 个自动维护版本的触发器。"}]}],"codeMap":[{"cat":"C1","name":"deploy/stack.yml","path":"deploy/stack.yml","focus":"权限系统 5 服务编排：javaee-proxy + rbac-data 内部加密网、6 个 Docker Secret、stop-first 回滚、内存上限"},{"cat":"C1","name":"deploy/course/stack.yml","path":"deploy/course/stack.yml","focus":"课程系统 4 服务编排：老师官方后端镜像 0.0.1 + IDENTITY_BASE_URL 内网直连 rbac-backend:18081"},{"cat":"C1","name":"default.conf (Nginx 分流)","path":"deploy/permission/nginx/default.conf","focus":"map \"$request_method:$http_origin:$uri\" 将无 Origin 的 5 条高频 GET 分流至 rbac-reactive:8081"},{"cat":"C2","name":"RequestLoggingFilter","path":"src/main/java/com/cdwy/permission/infrastructure/logging/RequestLoggingFilter.java","focus":"提取 X-Client-Menu 请求头、生成 8 位 requestId 写入 MDC 与响应头 X-Request-Id，记录请求日志并投递 Mongo REQUEST 事件"},{"cat":"C2","name":"LayerLoggingAspect","path":"src/main/java/com/cdwy/permission/infrastructure/logging/LayerLoggingAspect.java","focus":"按 Controller / Service / DDD-Application / Infrastructure 四层记录耗时、敏感方法与 Bearer Token 自动打码 ***"},{"cat":"C2","name":"logback-spring.xml","path":"src/main/resources/logback-spring.xml","focus":"定义 [%X{requestId}] [menu=%X{menu}] [user=%X{userId}] 格式；swarm profile 启用 RollingFileAppender"},{"cat":"C2","name":"MongoJournal","path":"src/main/java/com/cdwy/permission/infrastructure/logging/mongo/MongoJournal.java","focus":"512 容量 ArrayBlockingQueue 单线程异步落库 + DiscardPolicy + UncaughtExceptionHandler + 菜单/系统 SHA-256 摘要脱敏"},{"cat":"C2","name":"ReadCacheConfig","path":"src/main/java/com/cdwy/permission/infrastructure/cache/ReadCacheConfig.java","focus":"@EnableCaching + RedisCacheManager（permission-reads 命名空间、TTL 5 分钟、StringRedisSerializer、immediateWrites）"},{"cat":"C2","name":"ReadCacheAspect","path":"src/main/java/com/cdwy/permission/infrastructure/cache/ReadCacheAspect.java","focus":"拦截 5 类高频读用例，拼接 strategy:userId:method:argsHmac:sqlVersion 缓存键，写 X-Read-Cache: HIT|MISS 及故障自动降级"},{"cat":"C2","name":"ReadSnapshot & ReadCacheEviction","path":"src/main/java/com/cdwy/permission/infrastructure/cache/ReadSnapshot.java","focus":"ReadSnapshot 查 13 行 sys_data_version 算 SHA-256 + 实时核验 enabled/expires_at；ReadCacheEviction 在 afterCommit 清空缓存"},{"cat":"C3","name":"01-requirements.adoc","path":"docs/third-review/01-requirements.adoc","focus":"FR-01~FR-51 功能需求、NFR-01~NFR-12 非功能需求、RBAC1 8 条语义、无状态架构不做 DSD 论证、FR-40~51 等价类/边界/异常表"},{"cat":"C3","name":"04-test-traceability.adoc","path":"docs/third-review/04-test-traceability.adoc","focus":"由 build-test-traceability.py 自动生成的 51 项需求等价类/边界值/异常方法追踪表与 JaCoCo 98.21% 报告入口"},{"cat":"C3","name":"Fr01 ~ Fr51 需求测试包","path":"src/test/java/com/cdwy/permission/requirements/","focus":"每条需求独立测试类，@Tag(\"等价类\"/\"边界值\"/\"异常\")；ddd 子包继承跑 DDD；cache 子包开启真实 Mongo+Redis 重跑"},{"cat":"C3","name":"Playwright 前端 E2E 测试","path":"frontend-access-registry/tests/","focus":"8 个 .test.cjs 文件（fr16 / fr21 / fr22 / records / effective 等），无 Mock 真浏览器双路线各跑 26 项（共 52 项）"},{"cat":"C4","name":"03-detailed-design.adoc","path":"docs/third-review/03-detailed-design.adoc","focus":"系统体系结构、DDD/RBAC2/FullPower 领域模型、四种设计对比（含 GET /auth/me 三方类图顺序图）、七大设计原则与 GRASP"},{"cat":"C4","name":"02-database-design.adoc","path":"docs/third-review/02-database-design.adoc","focus":"MySQL 14 张业务表（17 外键）+ sys_data_version（39 触发器）、加密验签格式、MongoDB 与 Redis 存储边界"},{"cat":"C5","name":"service/port/* (用例抽象层)","path":"src/main/java/com/cdwy/permission/service/port/","focus":"12 个双实现业务 UseCase + RoleGraphUseCase + IntegrityUseCase + OperationalLogUseCase，隔离 Controller 与具体实现"},{"cat":"C5","name":"DualDesignBoundaryTests","path":"src/test/java/com/cdwy/permission/DualDesignBoundaryTests.java","focus":"使用 ArchUnit 1.5.1 静态扫描字节码：Controller 只依赖 port，DDD 应用层与领域层零 JPA/Entity/Repository 依赖"},{"cat":"C5","name":"RichRoleGraphTest","path":"reactive-identity-service/src/test/java/com/cdwy/permission/reactive/RichRoleGraphTest.java","focus":"静态扫描响应式模块源码：零 block()/JdbcTemplate/EntityManager 阻塞调用，领域与路由不依赖基础设施实现"},{"cat":"C6","name":"ApplicationIdentityService (结构化)","path":"src/main/java/com/cdwy/permission/service/identity/ApplicationIdentityService.java","focus":"结构化事务脚本代表：直接注入 5 个 JpaRepository 与 RoleHierarchyService，面向贫血实体按步骤计算 /auth/me"},{"cat":"C6","name":"DddApplicationIdentityService & AuthorizationSnapshot","path":"src/main/java/com/cdwy/permission/service/ddd/application/identity/DddApplicationIdentityService.java","focus":"DDD 代表：仅依赖 6 个领域仓储端口，按层增量加载角色子图，委派 AuthorizationSnapshot 与 ProtectedResource 裁决权限"},{"cat":"C6","name":"RichApplication & RichRoleGraph (FullPower)","path":"reactive-identity-service/src/main/java/com/cdwy/permission/reactive/domain/RichRoleGraph.java","focus":"满血模型代表：无应用服务层，聚合直接持有 IdentityRepository 与 Integrity，用 Mono.expand() 异步展开继承图、Mono.zip 并行查库"},{"cat":"C6","name":"AssignmentConstraint & ConstraintPolicy (OCP)","path":"src/main/java/com/cdwy/permission/service/ddd/domain/model/ConstraintPolicy.java","focus":"RBAC2 开闭原则核心：Map<String, AssignmentConstraint> 多态分发 Cardinality / SeparationOfDuty / Prerequisite，零 switch/if"},{"cat":"C6","name":"DutyService (结构化 RBAC2 对照)","path":"src/main/java/com/cdwy/permission/service/rbac/DutyService.java","focus":"结构化事务脚本实现 RBAC2：直接查 6 个 JPA 仓储，用 switch (rule.getKind()) 分发三种约束，与 DDD 策略模式形成直观对照"},{"cat":"C6","name":"Protection / EncryptedText / SignatureListener","path":"src/main/java/com/cdwy/permission/infrastructure/integrity/Protection.java","focus":"AES-GCM 96位随机 IV (v1:前缀) + 4字节长度前缀 HMAC-SHA256 + MessageDigest.isEqual 常量时间验签 + BROKEN 哨兵防崩"},{"cat":"C7","name":"SecurityConfig & ApiAccessManager (MVC Security)","path":"src/main/java/com/cdwy/permission/config/SecurityConfig.java","focus":"无状态 SecurityFilterChain：BCryptPasswordEncoder、CorsFilter、ApiAuthenticationFilter、ApiAccessManager (fail-closed RBAC)"},{"cat":"C7","name":"ReactiveIdentityConfiguration (WebFlux Security)","path":"reactive-identity-service/src/main/java/com/cdwy/permission/reactive/infrastructure/ReactiveIdentityConfiguration.java","focus":"@EnableWebFluxSecurity + SecurityWebFilterChain + AuthenticationWebFilter + ReactiveAuthenticationManager 无状态 JWT 与凭证版本校验"},{"cat":"C7","name":"IdentityRoutes & MysqlIdentityRepository","path":"reactive-identity-service/src/main/java/com/cdwy/permission/reactive/api/IdentityRoutes.java","focus":"WebFlux RouterFunctions 函数式路由 + R2DBC DatabaseClient 参数化非阻塞 SQL（pom 显式排除 spring-jdbc）"},{"cat":"C7","name":"XlsxReader (零 POI 自研安全解析)","path":"src/main/java/com/cdwy/permission/infrastructure/excel/XlsxReader.java","focus":"基于 JDK ZipInputStream + StAX XMLStreamReader 解析万行员工 XLSX，内置防 XXE 与防 Zip Bomb 限制"}],"matrices":{"paradigms":[{"dim":"核心组织中心","structured":"业务流程与步骤（事务脚本：校验 → 查表 → 计算 → 落库）","ddd":"领域概念与业务不变量（聚合根、值对象、领域服务与策略）","fullpower":"自带端口的满血领域聚合（对象自行异步拉取关联并完成裁决）","functional":"不可变数据与纯函数变换管道（高阶函数与响应式流算子组合）"},{"dim":"对象形态与状态","structured":"贫血 JPA Entity（仅含字段与访问器，规则全在 Service）","ddd":"充血领域对象（封装状态与纯内存规则，不持有仓储句柄）","fullpower":"无状态协作聚合持有端口 + 不可变 Record 在流中传递状态","functional":"Java 21 record + List.copyOf / Map.copyOf 不可变快照"},{"dim":"数据访问耦合度","structured":"Service 直接注入 Spring Data JpaRepository 操作表实体","ddd":"应用服务依赖 8 个领域仓储接口，由 Jpa*Adapter 隔离 JPA","fullpower":"聚合直接调用 IdentityRepository 端口（底层 R2DBC DatabaseClient）","functional":"将异步数据库 I/O 封装为惰性 Mono/Flux，延迟至订阅期执行"},{"dim":"编排层次","structured":"Controller → UseCase → Structured Service → JpaRepository","ddd":"Controller → UseCase → DddApplicationService → Domain / Port → Adapter","fullpower":"IdentityRoutes → RichAccount / RichApplication / RichRoleGraph → Port（无应用服务层）","functional":"RouterFunctions.route() → flatMap / expand / zip / filter 声明式管道"},{"dim":"RBAC2 扩展方式","structured":"DutyService 内置 switch(kind) 分支，加新约束需改原类","ddd":"ConstraintPolicy + AssignmentConstraint 策略接口，加新约束零修改","fullpower":"仅承载 5 条高频只读接口，写时 RBAC2 约束统一收口在 MVC","functional":"ConstraintSet 暴露 Stream<Set<Long>>，策略以 Consumer<Set<Long>> 组合断言"},{"dim":"并发与线程模型","structured":"Servlet 同步阻塞线程 + @Transactional + 悲观锁","ddd":"Servlet 同步阻塞线程 + @Transactional + 悲观锁","fullpower":"Netty EventLoop + Reactor + r2dbc-mysql 全链路异步非阻塞","functional":"无共享可变跨请求状态；单次订阅独占局部遍历器 Traversal"}],"principles":[{"name":"单一职责原则 (SRP)","impl":"Controller 仅负责 HTTP 绑定/校验/DTO-VO 转换；Security 过滤链专职认证授权；Service/Application 管事务编排；领域对象守业务不变量；Protection 管加密签名；MongoJournal 管异步日志；ReadCacheAspect / ReadSnapshot / ReadCacheEviction 三类分管缓存拦截、版本摘要与提交驱逐。","evidence":"DutyController / DutyVoMapper / Protection / ReadCacheAspect / ReadCacheEviction","boundary":"DutyRuleCreateDTO 随 kind 共用同一请求体，由 ConstraintRule.define 按策略校验参数。"},{"name":"开闭原则 (OCP)","impl":"① DDD RBAC2：定义 AssignmentConstraint 接口，Cardinality / SeparationOfDuty / Prerequisite 独立实现并由 DutyConstraintConfig 注入 ConstraintPolicy，新增同快照约束无需改策略框架与应用服务；② 12 个 UseCase 接口支持 structured/ddd 无缝切换；③ /api/apps/{systemCode}/auth/** 参数化接入新系统零改代码。","evidence":"AssignmentConstraint / ConstraintPolicy / DutyConstraintConfig","boundary":"结构化路线 DutyService 使用 switch(kind) 作为事务脚本对照；若新约束需加表字段仍需演进 DDL。"},{"name":"里氏替换原则 (LSP)","impl":"structured 与 ddd 实现同一套 12 个业务 UseCase 接口，完全遵守相同前置输入、后置状态与错误码契约；46 组 DddFr*Tests 直接 extends Fr*Tests，不改一行断言全部通过。","evidence":"UserService & DddUserService / DddFr01~Fr51Tests extends Fr01~Fr51Tests","boundary":"WebFlux 模块覆盖 5 条高频只读子集，保持相同 HTTP 响应与错误码契约可替换。"},{"name":"接口隔离原则 (ISP)","impl":"拒绝万能大接口：用例层按业务域拆为 15 个窄 UseCase + 3 个网关端口；DDD 仓储拆为 8 个细粒度端口；WebFlux 的 Integrity 接口只暴露只读验签 valid() 与解密 decrypt()，不暴露写签名方法。","evidence":"service.port.* / service.ddd.domain.repository.* / reactive.domain.Integrity","boundary":"AssignmentRepository 聚合了 4 类关联边读写，后续若规模扩大可继续按关系拆分。"},{"name":"依赖倒置原则 (DIP)","impl":"高层模块不依赖低层细节：Controller 只依赖 service.port；DDD 应用层只依赖领域仓储接口，由低层 Jpa*Adapter 实现；DDD 领域层零 Spring/JPA 依赖；WebFlux 聚合只依赖 IdentityRepository 接口。ArchUnit 测试强制守护。","evidence":"DualDesignBoundaryTests / JpaConstraintCatalogAdapter / MysqlIdentityRepository","boundary":"共用底层修复服务 IntegrityService 直接使用 JPA EntityManager 巡检重签三张表。"},{"name":"迪米特法则 (LoD)","impl":"调用方通过高语义方法与聚合对话，不穿透内部集合：DddHierarchyService 调 graph.shouldInherit(...) 而非手写 BFS；DddApplicationIdentityService 调 resource.authorityCode() 与 snapshot.grantedIn(...)；Account 封装 usable(now) 与 changeStatus(...)。","evidence":"RoleGraph.shouldInherit / Account.usable / ProtectedResource.callableBy","boundary":"结构化实现按事务脚本风格直接调用 Entity Getter，与 DDD 封装形成对照。"},{"name":"合成复用原则 (CRP)","impl":"生产代码 100% 采用构造器注入与对象组合复用能力，零业务类继承：ConstraintPolicy 组合 Map<String, AssignmentConstraint>；AuthorizationSnapshot 组合 RoleGraph 与 PermissionDirectory；RichApplication 组合 RichRoleGraph；字段拷贝组合 CloneFactory。","evidence":"ConstraintPolicy / AuthorizationSnapshot / RichApplication / CloneFactory","boundary":"仅测试代码通过继承（Ddd*Tests / Cached*Tests）复用同一组验收场景。"}],"springStack":[{"tech":"1. Spring MVC (WebMVC)","required":"约定必选 (1/7)","usage":"主工程全部 REST 管理接口与统一身份接口、@RestControllerAdvice 全局错误码映射、CORS 跨域配置","classes":"controller/**, ApiExceptionHandler, SecurityConfig"},{"tech":"2. Spring WebFlux & Reactor","required":"约定必选 (2/7)","usage":"reactive-identity-service 独立承载 5 条高频只读接口：RouterFunctions 函数式路由、Mono.expand 递归展开角色继承图、Mono.zip 并行查库","classes":"IdentityRoutes, RichAccount, RichApplication, RichRoleGraph"},{"tech":"3. Spring Data JPA & Hibernate","required":"约定必选 (3/7)","usage":"14 张业务表 ORM、@SecondaryTable 主副表映射、@Convert(EncryptedText) 透明 AES 加解密、@EntityListeners(SignatureListener) 自动 HMAC 签名与验签、PESSIMISTIC_WRITE 悲观锁","classes":"entity/**, repository/**, Jpa*Adapter, SignatureListener"},{"tech":"4. Spring Data MongoDB","required":"约定必选 (4/7)","usage":"@ConditionalOnProperty 条件装配连接 permission_logs 库，@Document(request_events)、MongoRepository 异步落库 + MongoTemplate 动态条件分页检索","classes":"MongoLoggingConfig, MongoEvent, MongoEventRepository, MongoJournal"},{"tech":"5. Spring Data R2DBC","required":"约定必选 (5/7)","usage":"响应式模块显式排除 spring-jdbc，基于 io.asyncer:r2dbc-mysql 与 DatabaseClient 参数化非阻塞查询共享 MySQL 14 张业务表（使用只读数据库账号）","classes":"reactive-identity-service/pom.xml, MysqlIdentityRepository"},{"tech":"6. Spring Cache & Data Redis","required":"约定必选 (6/7)","usage":"@EnableCaching + RedisCacheManager（TTL 5m, StringRedisSerializer, immediateWrites）+ ReadCacheAspect 环绕缓存 + ReadSnapshot 查 13 行触发器版本表 + ReadCacheEviction 事务提交后清空","classes":"ReadCacheConfig, ReadCacheAspect, ReadSnapshot, ReadCacheEviction"},{"tech":"7. Spring Security","required":"约定必选 (7/7)","usage":"MVC 无状态 SecurityFilterChain（BCryptPasswordEncoder + ApiAuthenticationFilter + ApiAccessManager fail-closed 接口鉴权）；WebFlux @EnableWebFluxSecurity + AuthenticationWebFilter","classes":"SecurityConfig, ApiAuthenticationFilter, ApiAccessManager, ReactiveIdentityConfiguration"},{"tech":"Java 21 & Spring Boot 4.0.8","required":"平台底座","usage":"record 不可变载体、instanceof 模式匹配、HexFormat、Jackson 3 (tools.jackson.databind.json.JsonMapper)；全仓禁用 var","classes":"pom.xml, ReadCacheAspect, service.port.data.*"},{"tech":"JJWT 0.12.6","required":"认证组件","usage":"HMAC-SHA 签发与解析无状态 Bearer JWT（sub 用户ID、aud 目标应用集、cv 凭证版本、iat/exp），不存权限快照以保证撤权即时生效","classes":"JwtTokenService, ReactiveIdentityConfiguration"},{"tech":"AES-GCM & HMAC-SHA256 (JCA)","required":"密码学原语","usage":"javax.crypto Cipher (AES/GCM/NoPadding, 12字节随机IV, 128位Tag, v1:前缀) 与 Mac (HmacSHA256, 4字节长度前缀防拼接碰撞, MessageDigest.isEqual 常量时间比对)","classes":"Protection, SharedIntegrity"},{"tech":"CloneFactory 0.0.2 & Lombok","required":"课程工程规范","usage":"编译期 JSR-269 注解处理器生成 DTO/Command/Result/VO 零反射拷贝代码；maven-compiler-plugin 中 Lombok 必须排在 CloneFactory 之前；实体 ID 加 @CopyFrom.Exclude","classes":"pom.xml, *VoMapper, third-party/clonefactory"},{"tech":"Spring AOP & Logback MDC","required":"可观测性","usage":"OncePerRequestFilter 注入 requestId/menu/userId 至 MDC；@Aspect 切面分层统计耗时并脱敏敏感参数；Swarm 下 RollingFileAppender 滚动归档","classes":"RequestLoggingFilter, LayerLoggingAspect, logback-spring.xml"},{"tech":"Bean Validation & Actuator","required":"校验与运维","usage":"jakarta.validation 注解在 Controller/DTO 边界拦截非法输入转 400；Actuator 在 MVC 独立端口 18082 与 WebFlux 8081 提供 Swarm 健康检查","classes":"dto/**, OperationalLogController, application-swarm.properties"},{"tech":"自研 XlsxReader (ZIP + StAX)","required":"安全文件解析","usage":"零 Apache POI 重依赖，用 JDK ZipInputStream + XMLStreamReader 解析万行员工 Excel，防 XXE 外部实体注入与 Zip Bomb 炸弹","classes":"XlsxReader, DirectorySyncService"},{"tech":"ArchUnit 1.5.1 / JaCoCo / Playwright","required":"质量与架构守护","usage":"ArchUnit 静态校验分层与 DDD 纯净度；JUnit 5 @Tag 三空间测试连接真实 MySQL/Mongo/Redis；JaCoCo 0.8.14 采集 98.21% 行覆盖；Playwright 跑 52 项真浏览器 E2E","classes":"DualDesignBoundaryTests, Fr01~Fr51Tests, frontend-access-registry/tests"}]},"questions":[{"id":"Q1-01","cat":"C1","star":3,"tags":["Swarm架构","双栈部署","必问"],"q":"请介绍一下你们在 Docker Swarm 上的整体服务部署架构？部署了哪几个 Stack、分别包含哪些服务、跑在哪些节点上？","quick":"我们在 5 节点 Docker Swarm 集群上采用“双栈隔离 + 共享 MySQL”架构：一是权限系统栈 `cdwy`（5 个服务：`rbac-frontend`、`rbac-backend`、`rbac-reactive`、`rbac-mongo`、`rbac-redis`），通过节点标签 `cdwy.rbac==true` 固定在节点 CDWY3（`120.46.213.158:8080`）；二是课程项目管理系统栈 `course-project`（4 个服务：`course-mgt-frontend`、`course-mgt-backend`、`course-mgt-redis`、`prometheus`），通过 `cdwy.course==true` 固定在节点 CDWY4（`124.70.102.248:80`）。两个栈通过外部 overlay 网络 `javaee-proxy` 访问既有共享 MySQL 服务 `lab_mysql`。","detail":"1. **权限系统栈 `cdwy`（`deploy/stack.yml`，节点 `hcss-ecs-a955` / CDWY3）**：\n   - `cdwy_rbac-frontend`：Nginx 入口网关（宿主 `8080` 映射到容器 `80`，`mode: host`，内存上限 `64M`），托管唯一前端权限台账 `/access-registry/index.html` 并按请求特征分流 MVC 与 WebFlux。\n   - `cdwy_rbac-backend`：Spring Boot MVC 主工程（业务端口 `18081`，Actuator 独立探活端口 `18082`，内存上限 `768M`），承载全部写事务、RBAC2 锁校验、跨域请求、MongoDB 异步日志与 Redis 读缓存。\n   - `cdwy_rbac-reactive`：独立模块 `reactive-identity-service`（WebFlux + R2DBC + 满血模型，端口 `8081`，内存上限 `384M`），使用只读数据库账号承载 5 类同源高频只读查询。\n   - `cdwy_rbac-mongo`：MongoDB 日志库（挂载命名卷 `rbac_mongo`，WiredTiger 缓存限制 `0.25GB`，内存上限 `384M`）。\n   - `cdwy_rbac-redis`：Redis 读缓存库（`maxmemory 64mb` + `allkeys-lru`，关闭 RDB/AOF 持久化）。\n2. **课程系统栈 `course-project`（`deploy/course/stack.yml`，节点 `hcss-ecs-1488` / CDWY4）**：\n   - `course-mgt-backend` 直接使用老师 12-14 重新发布的官方镜像 `course-mgt-backend:0.0.1`（`sha256:982dfd6a…`），未改动老师一行源码，仅将 `APP_IDENTITY_BASE_URL` 指向内网 `http://rbac-backend:18081/api/apps/course-project-management`；前端按老师仓库 `71b0f07` 编译，通过 `ingress` 发布 `80` 端口；配套 `course-mgt-redis` 与 `prometheus`（`9090` 端口）。","code":"deploy/stack.yml · deploy/course/stack.yml · docs/third-review/05-deployment.adoc","followups":[{"fq":"为什么要给服务加 placement constraints（节点标签约束）固定在特定节点，而不是让 Swarm 随意调度？","fa":"有两个实际工程原因：① 应用镜像在目标节点本地构建（`--resolve-image never`），未推送公共镜像仓库；② `rbac-mongo`、`rbac_logs`、`course-mgt-redis` 和 `prometheus` 使用本地命名数据卷（local volume），固定节点标签可防止容器重启漂移到其他节点后丢失历史卷数据或找不到本地镜像。"},{"fq":"为什么课程系统用 80 端口（ingress 模式），而权限系统用 8080 端口（host 模式）？","fa":"Swarm 的 `ingress` 模式启用集群级 Routing Mesh，会在全部 5 个节点上同时监听 80 端口转发给课程前端；权限系统使用 `mode: host` 仅在所在节点 CDWY3 暴露 8080 端口，既避免与全集群端口冲突，也省去一跳 IPVS 虚拟网桥转发。"}]},{"id":"Q1-02","cat":"C1","star":3,"tags":["网络隔离","Overlay加密","安全"],"q":"你们在 `deploy/stack.yml` 中配置了哪两张 Docker 网络？`rbac-data` 设置 `internal: true` 和 `encrypted: \"true\"` 有什么作用？","quick":"配置了外部共享网络 `javaee-proxy` 和权限系统私有数据网络 `rbac-data`。`javaee-proxy` 负责跨栈业务通信与连接共享 `lab_mysql`；`rbac-data` 开启了 `internal: true`（阻断一切南北向外网出入）和 `driver_opts: encrypted: \"true\"`（开启 Swarm VXLAN IPsec 数据平面加密），`rbac-mongo` 与 `rbac-redis` **只接入 `rbac-data`**，只有同时接入两张网的 `rbac-backend` 能访问它们。","detail":"1. **网络最小暴露面（Network Segmentation）**：\n   - 接入 `javaee-proxy` 的服务：`rbac-frontend`、`rbac-backend`、`rbac-reactive`、课程系统栈服务以及共享 `lab_mysql`。\n   - 接入 `rbac-data` 的服务：**仅** `rbac-backend`、`rbac-mongo`、`rbac-redis`。\n2. **安全收益**：\n   - 即使 `javaee-proxy` 是多栈共享网络，课程系统容器或同一网络上的其他实验容器在网络拓扑上根本路由不到 `rbac-mongo` 和 `rbac-redis`（连 DNS 名字都解析不到）。\n   - `rbac-redis` 因为使用了华为云 SWR 的 `redis-stack-server` 镜像，需要传 `--protected-mode no` 允许跨容器连接；将其完全封闭在 `internal: true` 且加密的 `rbac-data` 网段内，从网络层替代了公网暴露风险。","code":"deploy/stack.yml#L195-L205","followups":[{"fq":"为什么 `rbac-reactive` 只接了 `javaee-proxy`，没有接 `rbac-data`？","fa":"`rbac-reactive` 是纯 WebFlux + R2DBC 实时非阻塞读服务，直接通过 R2DBC 只读账号查询 `javaee-proxy` 上的 `lab_mysql`，它不写 MongoDB 也不依赖 MVC 的 Redis 缓存，按最小权限原则不接入 `rbac-data`。"}]},{"id":"Q1-03","cat":"C1","star":3,"tags":["Nginx分流","WebFlux路由","CORS"],"q":"同一个权限系统对外只有一个 8080 端口，Nginx 是如何把请求分流给 MVC 后端（`rbac-backend`）和响应式后端（`rbac-reactive`）的？","quick":"在 `deploy/permission/nginx/default.conf` 中使用 Nginx `map \"$request_method:$http_origin:$uri\" $rbac_upstream` 做三元组匹配：**无 `Origin` 请求头（同源）的 `GET` 请求**访问 5 条高频只读接口（`/api/me/menu`、`/auth/me`、`/auth/departments`、`/auth/permissions/{perm}`、`/auth/api-permissions/{opId}`）时转发到 `rbac-reactive:8081`；其余所有写请求、登录退出、以及**带 `Origin` 的浏览器跨域请求与 OPTIONS 预检**一律走 `rbac-backend:18081`。","detail":"1. **精确分流正则（`default.conf` 第 2~7 行）**：\n   - `~^GET::/api/me/menu$` → `rbac-reactive:8081`（注意两个冒号中间为空，代表 `$http_origin` 为空，即同源请求或服务端无 Origin 调用）。\n   - `~^GET::/api/apps/[^/]+/auth/(me|departments)$` → `rbac-reactive:8081`。\n   - `~^GET::/api/apps/[^/]+/auth/(permissions|api-permissions)/[^/]+$` → `rbac-reactive:8081`。\n   - `default` → `rbac-backend:18081`。\n2. **为什么带 `Origin` 的跨域请求留给 MVC？**\n   - 课程系统前端从 `http://124.70.102.248` 跨域直连 `http://120.46.213.158:8080/api/apps/...` 时浏览器会携带 `Origin` 头并发起 `OPTIONS` 预检。把跨域请求收口在 MVC，可以完整复用 `SecurityConfig` 的 `CorsConfigurationSource`、Logback 分层日志、MongoDB 审计记录以及 MVC 的 Redis 读缓存。\n3. **Swarm DNS 动态防缓存细节**：\n   - `location /api/` 内显式配置了 `resolver 127.0.0.11 valid=10s ipv6=off; proxy_pass http://$rbac_upstream;`。如果不配 Docker 内置 DNS `127.0.0.11` 并用变量驱动 `proxy_pass`，Nginx 只会在启动瞬间解析一次上游容器 IP，一旦后端服务滚动更新换了虚拟 IP，Nginx 就会持续报 502 Bad Gateway。","code":"deploy/permission/nginx/default.conf#L2-L55","followups":[{"fq":"那课程系统后端（Java 容器）调权限系统时走的是 Nginx 还是内网直连？","fa":"走 `javaee-proxy` 内部 DNS 直连 `http://rbac-backend:18081/api/apps/course-project-management`，不绕公网 Nginx，既省掉公网回环开销，又能直接命中 MVC 的 Redis 读缓存（线上 `/auth/me` 平均耗时从 200.6ms 降至 2.6ms）。"}]},{"id":"Q1-04","cat":"C1","star":3,"tags":["Docker Secret","configtree","密钥安全"],"q":"数据库密码、JWT 密钥、AES 密钥和 HMAC 密钥在 Swarm 中是如何配置和读取的？为什么不直接放进环境变量？","quick":"全部通过 6 个外部 **Docker Secret** 挂载到容器内存文件系统 `/run/secrets/` 下，文件名为对应的 Spring 配置键（如 `permission.aes.key`、`permission.hmac.key`、`spring.datasource.password`），Spring Boot 通过 `spring.config.import=configtree:/run/secrets/` 自动映射为属性。这样避免 `docker service inspect`、镜像层或进程环境变量泄露明文密钥。","detail":"1. **6 个外部 Secret 清单（`deploy/stack.yml` 第 210~228 行）**：\n   - `rbac_db_password` → `/run/secrets/spring.datasource.password`（仅供 MVC 读写账号使用）\n   - `rbac_reactive_db_password` → `/run/secrets/spring.r2dbc.password`（仅供 WebFlux 只读账号 `cdwy_rbac_read` 使用，数据库层强制只读隔离）\n   - `rbac_jwt_secret` → `/run/secrets/permission.jwt.secret`（MVC + WebFlux 共享，保证 MVC 签发的 Token 在 WebFlux 可验签）\n   - `rbac_aes_key` → `/run/secrets/permission.aes.key`（MVC + WebFlux 共享 32 字节 Base64 密钥）\n   - `rbac_hmac_key` → `/run/secrets/permission.hmac.key`（MVC + WebFlux 共享独立 32 字节 Base64 密钥，`Protection` 构造器强制校验两把密钥长度达标且不相同）\n   - `rbac_bootstrap_password` → `/run/secrets/permission.bootstrap.password`（首次启动创建管理员密码）\n2. **Docker Secret 相比环境变量的优势**：Swarm 管理节点以 Raft 加密日志存储 Secret，仅在调度到该任务的节点 tmpfs 内存中挂载，容器停止即卸载，`docker inspect` 看不到任何明文内容。","code":"deploy/stack.yml#L31-L41 · deploy/stack.yml#L84-L93 · src/main/resources/application-swarm.properties","followups":[{"fq":"如果 AES 密钥和 HMAC 密钥不小心配成了同一个值，系统能启动吗？","fa":"不能启动，会快速失败（Fail-Fast）。`Protection` 和 `SharedIntegrity` 构造器明确检查 `if (a.length != 32 || h.length < 32 || Arrays.equals(a, h)) throw new IllegalArgumentException(\"请配置独立的 AES 和 HMAC 密钥\")`，防止加密与认证混用同一把密钥的密码学误用。"}]},{"id":"Q1-05","cat":"C1","star":2,"tags":["资源调优","滚动更新","健康检查"],"q":"云服务器单节点内存只有约 1.8 GB，同时跑 5 个容器（含两个 JVM、MongoDB 和 Redis），你们是怎么防止 OOM 并保证平滑滚动升级的？","quick":"通过四项措施严格控存：一是 `update_config` 设为 `order: stop-first` + `failure_action: rollback`，升级时先停旧 JVM 再启新 JVM，避免双 JVM 峰值撑爆内存，探活失败自动回滚；二是精确限制每个容器内存与 JVM `MaxRAMPercentage`；三是把 MongoDB WiredTiger 缓存压到 `0.25GB`、Redis 限 `64MB LRU`；四是数据库连接池上限设为 `5`。实测部署后 CDWY3 节点总占用约 1.24GB，稳定剩余约 400~500MB 可用内存。","detail":"1. **实测各容器内存账本（见 `docs/third-review/evidence/deployment/health.txt`）**：\n   - `rbac-backend`：实占 `538 MiB` / 限额 `768 MiB`（`-XX:MaxRAMPercentage=60`）\n   - `rbac-mongo`：实占 `251 MiB` / 限额 `384 MiB`（`--wiredTigerCacheSizeGB 0.25`，否则 Mongo 默认按整机 50%-1GB 抢内存）\n   - `rbac-reactive`：实占 `183 MiB` / 限额 `384 MiB`（WebFlux 响应式内存占用显著低于 MVC！）\n   - `rbac-redis`：实占 `9.3 MiB`（`--maxmemory 64mb --maxmemory-policy allkeys-lru --save \"\" --appendonly no`）\n   - `rbac-frontend`：实占 `5.3 MiB` / 限额 `64 MiB`\n2. **健康探活（Healthcheck）全覆盖**：\n   - `rbac-backend`：`wget -qO- http://127.0.0.1:18082/actuator/health`（`start_period: 120s`，独立内网管理端口 `18082` 不对外暴露）\n   - `rbac-reactive`：`wget -qO- http://127.0.0.1:8081/actuator/health`（`start_period: 75s`）\n   - `rbac-mongo`：`mongosh --quiet --eval \"db.adminCommand('ping').ok\"`\n   - `rbac-redis`：`redis-cli ping`\n   - `rbac-frontend`：`wget -qO- http://127.0.0.1/healthz`","code":"deploy/stack.yml#L47-L193 · docs/third-review/evidence/deployment/health.txt","followups":[{"fq":"部署 R2DBC 和华为云 SWR Redis 镜像时遇到过什么坑？怎么解决的？","fa":"① R2DBC 的 URI 解析器不接受带下划线的主机名跟端口号（写 `r2dbc:mysql://lab_mysql:3306/...` 会把 `lab_mysql:3306` 整体当主机名报解析失败），我们改为只写主机名 `lab_mysql` 走默认 3306 端口解决；② SWR 上的 `redis-stack-server` 镜像默认开启 `protected-mode yes`，无密码时拒绝跨容器连接，我们在启动命令显式加上 `--protected-mode no` 并将其放入隔离网段 `rbac-data`。"}]},{"id":"Q1-06","cat":"C1","star":2,"tags":["增量升级","存量数据回填","回滚预案"],"q":"从第二轮明文无签名数据库升级到第三轮（加密姓名电话 + HMAC 签名 + 读缓存版本表），线上 1 万名员工数据是怎么平滑迁移的？","quick":"采用“停写备份 → 执行幂等增量 DDL → 一次性容器执行 `--upgrade-reviewed-legacy-data` 单事务离线回填 → 建立 `sys_data_version` 与 39 个触发器 → 切新镜像验证”的五步法。线上 10,001 名人员、10,001 个账号、10,004 条用户角色和 39 条角色权限在 **9 秒**内全部完成 AES-GCM 加密与 HMAC-SHA256 补签，完整性异常 0 条。","detail":"1. **为什么不用应用启动时自动把无签名记录悄悄重签？**\n   - 如果正常运行时看到没签名或签名不对就自动覆盖重签，那黑客直接在数据库把签名清空或篡改数据后重启服务，篡改就会被“洗白”！\n   - 因此正常运行时 `SignatureListener` 严禁自动修复异常行；只有管理员显式携带启动参数 `--upgrade-reviewed-legacy-data` 运行 `LegacyUpgrade` 时，才在单一数据库事务内对**尚未加密且无签名**的历史明文存量记录执行一次性加密与首签（若遇到已有签名但验签失败的可疑篡改记录，迁移程序也会拒绝并回滚！）。\n2. **回退注意事项**：旧镜像（`39ba5ec`）和升级前 SQL 备份均保留在节点上；若需回退到第二轮旧镜像，必须同时恢复升级前数据库备份，因为第二轮旧代码无法读取 `v1:` AES-GCM 密文。","code":"docs/third-review/upgrade.adoc · docs/third-review/05-deployment.adoc#L19-L31","followups":[]},{"id":"Q1-07","cat":"C1","star":3,"tags":["策略切换","system-info","现场操作"],"q":"如果老师在现场问：“你们线上现在跑的是结构化还是 DDD？怎么证明？如果要现场切换成另一套怎么操作？”","quick":"两种方式立即证明：① 登录权限台账首页「工作台」，界面直接展示后端实时返回的运行模式（`structured` 或 `ddd`）及 RBAC2 模型标识；② 调用 `GET /api/system-info` 接口，返回当前激活策略以及全部 12 个业务模块实际装配的 Bean 实现路线。在 Swarm 上切换只需修改 `PERMISSION_BACKEND_STRATEGY=ddd`（例如执行 `docker service update --env-add PERMISSION_BACKEND_STRATEGY=ddd cdwy_rbac-backend` 或改 `.env` 重新 `docker stack deploy`），Swarm 按 `stop-first` 平滑重启容器后，同一套前端和同一套 MySQL 数据无缝运行在 DDD 模式上。","detail":"补充说明：在切换的瞬间或重启完成后，`ReadCacheAspect` 生成的 Redis 缓存键第一位就是 `strategy`（`structured:...` vs `ddd:...`），因此即使 Redis 里还有切换前未满 5 分钟的缓存条目，切换后也天然按策略隔离，绝不会串读另一套路线的结果。","code":"deploy/stack.yml#L20 · src/main/java/com/cdwy/permission/controller/rbac/SystemInfoController.java","followups":[]},{"id":"Q1-08","cat":"C1","star":2,"tags":["Actuator安全","端口隔离","运维"],"q":"为什么 `rbac-backend` 业务端口是 `18081`，而 Swarm 健康检查访问的是 `18082` 端口的 `/actuator/health`？公网用户能访问 `/actuator` 吗？","quick":"为了生产安全性（最小暴露面）：我们在 `application-swarm.properties` 中将 Spring Boot Actuator 管理端口独立绑定在 `18082`，与业务端口 `18081` 物理分离；同时前端 Nginx（`default.conf`）只代理 `/api/` 到 `18081` 端口，完全不代理 `/actuator/**`，且 `18082` 未通过 `ports:` 发布到宿主机公网。因此只有容器内部 `healthcheck` 探针能访问 `127.0.0.1:18082/actuator/health`，公网完全无法探测内部监控端点。","detail":"同理，`rbac-reactive` 的 `8081` 端口也不对公网暴露，且 `ReactiveIdentityConfiguration` 的 `SecurityWebFilterChain` 仅对 `GET /actuator/health` 和 5 条需认证的业务 `GET` 路由放行，其余路径一律 `anyExchange().denyAll()`。","code":"deploy/stack.yml#L47-L52 · deploy/permission/nginx/default.conf","followups":[]},{"id":"Q2-01","cat":"C2","star":3,"tags":["双系统联调","课程系统对接","FR-51"],"q":"权限管理系统是如何接管老师“课程项目管理系统”的权限的？一万名员工账号和教师/学生身份是怎么对上的？","quick":"我们在权限系统中完整实现了老师统一身份契约的全部 10+1 个接口（`/api/apps/{systemCode}/auth/login`、`logout`、`me`、`permissions/{perm}`、`api-permissions`、`api-permissions/{opId}`、`departments`、`departments/{id}/users`、`users/{id}`、`audit-logs`），并通过 `scripts/register-course-app.py` 调用标准管理 API 登记了 `course-project-management` 应用的 4 个菜单、14 个按钮、22 个带后端权限码（如 `TC`、`CV`、`CE`、`CRS`）的 API 资源和角色，导入市政公司一万名员工表（总公司员工授教师角色、分公司员工授学生角色）。课程系统零代码修改，仅配置 `APP_IDENTITY_BASE_URL` 即可全链路联调（公网 50/50 项验收全通）。","detail":"1. **第三轮对接老师 12-14 新版课程后端的关键升级（FR-51）**：\n   - 第二轮旧版课程后端登录时会比对统一身份返回的角色名；老师 12-14 更新的 `course-mgt-backend:0.0.1` 改为由课程系统本地学号/工号表决定学生或教师登录入口，而**教师登录成功后，课程后端会携带刚签发的 JWT 主动调用统一身份的 `GET /api/apps/course-project-management/auth/api-permissions`（FR-51）**，一次性拉取该用户在本应用内全部可调用接口的后端权限码集合 `{operationIds}`（如 `[\"TC\", \"CV\", \"CE\", ...]`），写入课程系统的 Spring Security 上下文。\n   - 我们在主工程双路线同步实现了 FR-51，并在登记脚本中补齐了新版课程后端新增的两个接口：`PUT /courses/{courseId}/summary`（权限码 `CE`）和 `POST /courses/{courseId}/reset-to-application`（权限码 `CRS`，绑定新按钮 `MCORS`）。\n2. **为什么修改授权后在课程系统无需重新登录立即生效？**\n   - 因为我们签发的 JWT **只含 `sub`（用户ID）、`aud`（目标系统）和 `cv`（凭证版本），不含任何角色或权限快照**；同时每次权限变更事务提交后，`ReadCacheEviction` 立即清空 Redis `permission-reads` 且 MySQL 触发器递增 `sys_data_version`，所以下一次鉴权请求必定实时算出最新权限。","code":"src/main/java/com/cdwy/permission/controller/identity/ApplicationIdentityController.java · scripts/register-course-app.py","followups":[{"fq":"如果在权限系统里把一个总公司老师的角色改成了学生，再去课程系统选“教师入口”或“学生入口”登录会发生什么？","fa":"老师 12-14 新版课程系统是由课程系统自己数据库里的教师工号表/学生学号表判断允许从哪个入口登录（不再校验权限系统返回的 role 字符串）；登录进去之后，他能看到哪些菜单按钮、能调哪些后端接口，则完全由我们在权限系统里给他授予的角色权限（通过 `/auth/me`、`/auth/permissions/*` 和 `/auth/api-permissions`）实时控制！"}]},{"id":"Q2-02","cat":"C2","star":3,"tags":["前端控制台重构","工作台","批量启停"],"q":"请介绍一下权限管理系统前端（权限台账）本轮做了哪些核心交互设计与权限控制？","quick":"前端基于 Vue 3 + TypeScript + Vite 构建（`frontend-access-registry`），核心实现了四点：① **工作台全员自带**，任何登录用户默认进入工作台看本人权限概况与系统当前运行策略（`structured`/`ddd`），有管理权限者额外显示全局统计；② **用户页三合一弹窗**，删掉侧栏冗余的独立授权/来源菜单，点击人员姓名即可在一个弹窗内切换查看「详细信息」「用户授权（带暂存标签与确认授权按钮）」「权限来源（直接与继承最短路径）」；③ **全库全部启用/全部停用**（`PUT /api/users/status` 单事务批量更新并跳过内置管理员与当前操作人本人）；④ **权限台账自身受 `rbac` 应用动态控制**，侧栏菜单和写按钮按本人实际授权动态显隐。","detail":"1. **防止管理员误锁死控制台的三重保护（FR-03、FR-38）**：\n   - 内置 `rbac` 应用、内置管理员角色、11 个内置管理菜单、11 个操作按钮和内置管理 API 资源**禁止停用或删除**；内置菜单按钮允许改显示名称，但**禁止修改类型、父节点或路由路径**（返回 `409 CONSOLE_BUILT_IN`），彻底杜绝改坏路由锁死控制台。\n   - 即使数据库里有人手工停用或删掉了内置授权，下次后端启动时 `ConsoleCatalog` 也会幂等自动恢复启用并补齐。\n   - 全库「全部停用」（`PUT /api/users/status`）在后端服务层强制跳过 `administrator == true` 的账号以及当前操作人本人（`actorId`），并递增所有被停用人员的 `credentialVersion` 使其已签发 Token 立即失效。","code":"frontend-access-registry/src/ · src/main/java/com/cdwy/permission/config/ConsoleCatalog.java","followups":[{"fq":"如果一个新员工没有任何管理菜单权限，他登录权限台账后能看到什么？直接输 URL 进 `/users` 会怎样？","fa":"他登录后进入自带的「工作台」（看到本人姓名、所属部门、有效权限数和系统运行模式）以及个人中心（改密、看本人权限来源）；左侧栏不显示任何管理菜单，工作台也不发会被 403 拒绝的全局统计请求；若手工在地址栏输入用户管理路由，前端路由守卫会直接将其带回工作台（对应浏览器测试 `fr16-demo-pages.test.cjs` 边界值用例）。"}]},{"id":"Q2-03","cat":"C2","star":3,"tags":["Logback日志","X-Client-Menu","分层日志"],"q":"老师检查要求“打开权限系统后端日志”，当在前端切换不同菜单时，后端日志是如何体现菜单切换和分层调用的？","quick":"前端每次发起 API 请求都会在 HTTP 头带上当前所在菜单标识 `X-Client-Menu`（如 `users`、`roles`、`constraints`）。后端 `RequestLoggingFilter` 拦截 `/api/**`，生成 8 位 `requestId`，清洗 `X-Client-Menu` 后连同认证后的 `userId` 一起写入 SLF4J `MDC`；`logback-spring.xml` 在每行日志固定打印 `[%X{requestId}] [menu=%X{menu}] [user=%X{userId}]`；同时 `LayerLoggingAspect` 切面自动输出 `[Controller]`、`[Service]` / `[DDD-Application]`、`[Infrastructure]` 各层方法名与耗时。","detail":"1. **完整单次请求日志链示例**：\n   - `INFO [7f3a9c12] [menu=constraints] [user=1] RequestLoggingFilter : 请求开始 GET /api/constraints 菜单=constraints`\n   - `INFO [7f3a9c12] [menu=constraints] [user=1] DutyController : [Controller] list() 完成，耗时 4 ms`\n   - `INFO [7f3a9c12] [menu=constraints] [user=1] DutyService : [Service] list() 完成，耗时 3 ms`（DDD 模式下为 `[DDD-Application]`）\n   - `INFO [7f3a9c12] [menu=constraints] [user=1] RequestLoggingFilter : 请求结束 GET /api/constraints 状态=200 耗时=6 ms`\n2. **三大安全细节（防注入、防泄密、防串号）**：\n   - **防日志伪造注入**：`X-Client-Menu` 必须匹配正则 `[A-Za-z0-9_:/-]{1,48}`，非法字符（如伪造换行符 `\\n`）一律记为 `invalid`；`LayerLoggingAspect` 也会把所有字符串参数中的控制字符 `\\p{Cntrl}` 替换为 `?`。\n   - **防凭证泄露**：方法名含 `login/password/token/secret/verify/resolve` 或参数名含敏感词、字符串形似 `Bearer ...` 或三段式 JWT 时，日志参数强制替换为 `***`。\n   - **防线程池复用串号**：`RequestLoggingFilter` 在 `finally` 块中执行 `MDC.clear()`，彻底清理 `requestId`、`menu` 和 `userId`。","code":"src/main/java/com/cdwy/permission/infrastructure/logging/RequestLoggingFilter.java · LayerLoggingAspect.java · src/main/resources/logback-spring.xml","followups":[{"fq":"为什么 `Infrastructure` 层和 `verify`/`resolve` 方法的日志默认设在 `DEBUG` 级别而不是 `INFO`？","fa":"因为每个请求都会经过 JWT `resolve` 和多次底层适配器调用，若全部打在 `INFO` 会淹没核心业务调用链；Controller 与 Service/DDD-Application 默认 `INFO` 清晰呈现业务脉络，排障时只需改 `PERMISSION_LOG_LEVEL_INFRASTRUCTURE=DEBUG` 即可无代码修改打开底层日志，同时 MongoDB 事件采集不受 Logback 级别开关限制。"}]},{"id":"Q2-04","cat":"C2","star":3,"tags":["Redis读缓存","缓存Key设计","性能提速"],"q":"老师要求查看 Redis 的数据情况：Redis 里缓存了哪几个高频接口？Key 和 Value 长什么样？性能提升了多少？","quick":"通过 `ReadCacheConfig`（`RedisCacheManager`，命名空间 `permission-reads`，TTL 5 分钟）和 `ReadCacheAspect` 缓存了 **5 类高频只读接口**：① 接入应用当前身份 `/auth/me`（`current`）、② 前端权限码判断 `/auth/permissions/{perm}`（`permitted`）、③ 后端接口操作判断 `/auth/api-permissions/{opId}`（`apiPermission`）、④ 部门目录 `/auth/departments`（`departments`）、⑤ 个人菜单树 `/api/me/menu`（`menu`）。Key 格式为 `permission-reads::strategy:userId:method:argsHmac:sqlVersion`，Value 为纯 JSON 字符串。在一万名员工规模下，线上 `/auth/me` 平均耗时从 **200.6 ms 降至 2.6 ms**（提速约 77 倍），`/auth/api-permissions/{opId}` 从 **167.8 ms 降至 2.0 ms**。","detail":"1. **为什么缓存 Key 要由 5 段拼接（`strategy:userId:method:argsHmac:sqlVersion`）？每一段都不可省**：\n   - `strategy`（`structured` 或 `ddd`）：隔离两种后端实现路线的结果。\n   - `userId`：严格按当前登录主体隔离，防止用户 A 读到用户 B 的权限（包括 `departments` 目录接口也从 `CurrentUser` 提取用户 ID 参与建键）。\n   - `method`：区分 5 个用例方法名。\n   - `argsHmac`：对完整方法参数 JSON 计算 HMAC-SHA256，隔离不同 `systemCode`、`permission`、`operationId`、`parentId`、`page/pageSize` 等所有查询条件。\n   - `sqlVersion`：对 `sys_data_version` 表 13 行计算的 SHA-256 数据版本摘要，任何授权表数据变动，版本号立即变化，绝不命中过期权限。\n2. **为什么 Value 用 `StringRedisSerializer` 存纯 JSON，而不用默认 JDK 序列化或 `GenericJackson2JsonRedisSerializer`？**\n   - 默认 JDK 序列化二进制不可读（老师 `redis-cli GET` 看到一堆乱码）且耦合类结构；带 `@class` 类型元数据的多态 JSON 存在经典的反序列化远程代码执行（RCE）安全风险。我们用 `JsonMapper` 序列化为干净的 JSON 字符串，读取时按方法真实返回类型 `getGenericReturnType()` 反序列化，既在 `redis-cli` 里一目了然，又绝对安全。","code":"src/main/java/com/cdwy/permission/infrastructure/cache/ReadCacheConfig.java · ReadCacheAspect.java","followups":[{"fq":"Redis 命中缓存时，会跳过 JWT 验签、凭证版本（`cv`）校验或者账号过期时间检查吗？","fa":"**绝对不会跳过！** 这一点非常关键：① 请求先经过 Spring Security 过滤链（`ApiAuthenticationFilter` + `ApiAccessManager`），每次都会实时校验 JWT 签名、`aud` 目标应用、`credentialVersion`（退出/改密/停用立即 401）以及接口访问权限；② 进入 `ReadCacheAspect` 后，还会先调用 `snapshot.usable(userId)` 按主键实时检查 `enabled` 和 `expires_at` 是否刚到期；缓存省掉的是多表角色继承图展开和权限聚合计算。"}]},{"id":"Q2-05","cat":"C2","star":3,"tags":["缓存一致性","MySQL触发器","事务监听"],"q":"Redis 读缓存最难的是缓存一致性：当修改了权限、停用了角色，甚至有人直接连 MySQL 改了表数据，你们怎么保证下一次请求绝不读到旧缓存？","quick":"我们设计了“**触发器版本表硬隔离 + 事务提交后主动清空 + 并发回填双重检查 + 5 分钟 TTL 兜底**”四重机制：① 除审计表外的 13 张授权相关表共挂载了 **39 个 `AFTER INSERT/UPDATE/DELETE` 触发器**，任何增删改（**包括绕过 Java 直接在 MySQL 执行 SQL 篡改**）都会把 `sys_data_version` 对应表版本更新为单调不重复的 `UUID_SHORT()`，使旧缓存 Key 瞬间失配；② `ReadCacheEviction` 实现 `TransactionExecutionListener`，在任意非只读事务 `afterCommit` 后立即同步清空 `permission-reads`；③ 读请求计算前后比对 `before.equals(snapshot.version())`，若计算期间发生并发写入则放弃回填，杜绝旧值覆盖新版本。","detail":"1. **为什么要专门建 `sys_data_version` 表 + 39 个触发器，而不是每次去扫 13 张业务表算签名？**\n   - 线上导入了 10,000 名员工、10,000+ 条角色关联后，如果每次读缓存前去扫大表算摘要，光查库就要近 200ms，缓存就失去了提速意义。\n   - 有了触发器维护的 `sys_data_version`，它永远**只有 13 行**！`ReadSnapshot.version()` 每次只执行一条极轻量的 `SELECT sha2(group_concat(table_name, ':', version order by table_name), 256) FROM sys_data_version`，亚毫秒级完成，把 `/auth/me` 耗时从 `200.6 ms` 直接压到 `2.6 ms`！\n2. **如果一个写事务中途抛异常回滚了（比如违反了 RBAC2 互斥约束回滚），`sys_data_version` 里的版本号会乱吗？**\n   - 不会！MySQL 触发器与触发它的 DML 语句处于**同一个 InnoDB 事务**中，事务回滚时 `sys_data_version` 的修改一并回滚恢复原值；且下次新写入产生的 `UUID_SHORT()` 全局单调递增，绝不会与已回滚的版本号发生碰撞（即彻底消除了 ABA 问题）。\n3. **为什么 `ReadCacheConfig` 里专门配了 `config -> config.immediateWrites()`？**\n   - Spring Data Redis 默认的 `RedisCacheWriter` 在某些批量清理下可能延迟，开启 `immediateWrites()` 保证 `afterCommit` 调用 `invalidate()` 时同步立即发往 Redis 删除完才返回 HTTP 响应，确保客户端拿到写响应后的**下一次读请求 100% 看到新状态**（由 `Fr48ReadCacheInvalidationTests.FR48_committedWriteEvictsRedis` 实测验证）。","code":"src/main/java/com/cdwy/permission/infrastructure/cache/ReadSnapshot.java · ReadCacheEviction.java · deploy/permission/upgrade/2026-12-20-read-cache-version.sql","followups":[{"fq":"如果现场把 Redis 容器 `docker stop` 停掉，权限系统和课程系统还能正常工作吗？","fa":"完全正常，零报错降级！`ReadCacheAspect` 和 `ReadCacheEviction` 都用 `try-catch (DataAccessException)` 包裹了所有 Redis 读写操作，Redis 不可用时自动退回实时调用业务用例计算，业务结果与错误码契约分毫不差。"}]},{"id":"Q2-06","cat":"C2","star":3,"tags":["MongoDB日志","异步有界队列","脱敏防注入"],"q":"老师要求查看 MongoDB 的数据情况：MongoDB 里存的是什么日志？文档结构是怎样的？和 MySQL 里的 `sys_audit_log` 有什么区别？","quick":"MongoDB 数据库名为 `permission_logs`，集合名为 `request_events`（对应 `@Document(collection = \"request_events\")` 的 `MongoEvent`），保存三类运行期可观测性白名单事件：`REQUEST`（HTTP 请求耗时与状态码）、`LAYER`（Controller/Service/DDD/Infrastructure 分层方法耗时）、`AUDIT`（审计服务调用事件）。它与 MySQL `sys_audit_log` 职责明确分离：**MySQL `sys_audit_log` 是强事务业务审计表**（与角色继承变更同事务提交、保存业务操作快照及课程系统上报的业务审计）；**MongoDB `request_events` 是高吞吐运维与分层性能日志库**（异步非阻塞落库，不拖慢且不影响主业务事务）。","detail":"1. **`request_events` 单条文档的 13 个字段**：\n   - `_id`、`requestId`（与 Logback MDC 相同的 8 位请求号，可跨层串联整条调用链）、`menu`（`menu-<sha256前16位>` 或 `-`）、`actorId`（数字用户 ID）、`actorName`（脱敏为 `user-<id>`，不存真实姓名明文）、`systemCode`（内部保留 `rbac`，外部应用存 `app-<sha256前16位>`）、`httpMethod`、`path`（Spring MVC 匹配的路由模板如 `/api/users/{id}` 而非原始 URL 实参）、`kind`（`REQUEST` / `LAYER` / `AUDIT`）、`operation`（如 `UserController.list`）、`elapsedMs`、`status`、`at`（UTC 时间戳）。\n2. **高可用与安全性设计（`MongoJournal.java`）**：\n   - **512 容量有界单线程队列 + `DiscardPolicy`**：高并发或 Mongo 抖动时最多缓冲 512 条，满了直接丢弃 Mongo 副本，绝不阻塞 Servlet 工作线程，也不会像无界队列那样把 768M 的 JVM 堆撑到 OOM；且刚刚修复了 CodeArts 静态检查 `G.CON.08` 规则，为 `mongo-journal` 守护线程显式注册了 `UncaughtExceptionHandler`。\n   - **防 NoSQL 运算符注入**：`OperationalLogController` 用 `@Pattern` 严格校验 `requestId`（8 位十六进制）与 `kind`（`REQUEST|LAYER|AUDIT`），`MongoJournal.query` 用 `MongoTemplate` 固定字段 `Criteria.where(...).is(...)` 等值匹配，不接受任何客户端传入的 `$ne`、`$gt`、`$where` 等 Mongo 运算符。","code":"src/main/java/com/cdwy/permission/infrastructure/logging/mongo/MongoJournal.java · MongoEvent.java · OperationalLogController.java","followups":[{"fq":"既然 `systemCode` 被哈希成了 `app-<16位摘要>`，管理员在查询日志接口传 `systemCode=course-project-management` 怎么查得出来？","fa":"`MongoJournal.query()` 对传入的 `systemCode` 参数执行完全相同的确定性摘要算法（`systemCode.equals(\"rbac\") ? \"rbac\" : \"app-\" + digest(systemCode)`）后再去匹配 `Criteria`，既防止攻击者把恶意密钥或伪造内容通过路径变量塞进日志库明文落盘，又保留了按应用编码精确检索的能力！"},{"fq":"为什么 `LayerLoggingAspect` 在写 Mongo 事件时专门跳过了 `Protection` 类？","fa":"`Protection` 是逐字段调用的底层 AES/HMAC 密码学原语（例如查一页 20 个用户就要调几十次解密和验签），如果把每次字段加解密都记成一条 Mongo 分层事件，会产生几十倍的无意义日志放大，因此切面显式过滤了 `instanceof Protection`。"}]},{"id":"Q2-07","cat":"C2","star":3,"tags":["统一会话","credentialVersion","无Session表"],"q":"你们既没有建数据库登录 Session 表，也没有把已签发的 JWT 存进 Redis 白名单/黑名单，那是怎么实现“一处退出或改密、全系统所有已签发 Token 立即同时失效”（FR-39）的？","quick":"通过 `sys_user` 表上的单调递增整数列 **`credential_version`（凭证版本号）** 与 JWT 载荷中的 **`cv` 声明**配合实现：登录签发 JWT 时把当前用户的 `credential_version` 写进 Token 的 `cv` 字段；每次业务请求（无论是 MVC 的 `AuthenticationUseCase.resolve` 还是 WebFlux 的 `RichAccount.authenticate`）在验完 JWT 签名后，都会核对 `token.cv == db.credential_version`。一旦发生**本人退出登录、本人修改密码、管理员重置密码、管理员停用或重新启用账号**，系统都会将 `credential_version + 1`，此前签发的所有旧 Token 因 `cv` 落后于数据库版本而在全系统（权限台账 + 课程系统）下一秒同时失效！","detail":"**为什么“重新启用账号”时旧 Token 也不会复活？**\n- 停用账号时 `credential_version` 从 `0` 递增到 `1`（在 DDD `Account.changeStatus` 中还有幂等保护：已停用状态重复点停用不会重复递增）；当管理员再次启用该账号时，`credential_version` 从 `1` 递增到 `2`。旧 Token 里的 `cv=0` 永远不可能等于 `2`，必须用密码重新登录获取 `cv=2` 的新令牌（见 `Fr03UserMaintenanceTests.FR03_disabledAccountInvalidatesTokenAndReenableDoesNotReviveIt`）。","code":"src/main/java/com/cdwy/permission/service/ddd/domain/model/Account.java · DualDesignBoundaryTests.java#L79-L92","followups":[]},{"id":"Q2-08","cat":"C2","star":2,"tags":["前端确认授权","原子提交","RBAC2联动"],"q":"在「用户」详情弹窗的「用户授权」页签里，勾选/取消多个角色后点击「确认授权」，后端是一次性原子更新还是逐个发请求？如果触发了 RBAC2 互斥或先决冲突怎么办？","quick":"前端采用“勾选暂存（实时标注 `已分配` / `待授予` / `待收回` / `未分配`，支持一键重置）+ 点击「确认授权」一次性提交最终角色 ID 集合”的交互模式，对接后端单事务全量替换接口。后端在同一 `@Transactional` 事务内加悲观锁更新用户的直接角色集合并立即调用 `duties.validate()` 校验全部 RBAC2 规则：例如在需要先决角色 A 才能授角色 B 的场景下，管理员可以同时勾选 A 和 B 一次性原子提交成功；反之若同时勾选了两个互斥角色，整个事务完整回滚并返回 `409 RBAC_MUTUAL_EXCLUSION`，绝不会出现“授上一半、失败一半”的脏状态。","detail":"这也是把「用户授权」设计成暂存确认机制而非每点一个复选框就立刻发单条请求的重要工程原因：在存在 RBAC2 共现/先决与互斥约束时，批量目标态提交语义远比单步触发更合理。","code":"frontend-access-registry/src/ · src/main/java/com/cdwy/permission/service/rbac/AuthorizationService.java","followups":[]},{"id":"Q2-09","cat":"C2","star":2,"tags":["员工Excel同步","预览摘要校验","幂等回滚"],"q":"员工信息同步（导入市政公司一万名员工表 FR-24/FR-25）为什么要分“预览”和“确认”两步？怎么防止确认时文件被调包或表中混入管理员账号？","quick":"1. **两阶段防误操作**：第一步「预览」在内存中逐行校验必填项与字段长度（有错精准报出 **Excel 具体行号**），计算将新建/更新多少部门、人员和补授角色，并对整个上传文件字节流计算 **SHA-256 文件摘要**返回给前端，全程**零写库**；第二步管理员核对变化摘要无误后点击「确认导入」，后端重新计算上传文件的 SHA-256 并与预览摘要比对，若文件或规则不一致直接报 `409 SYNC_PREVIEW_MISMATCH` 拒绝执行。\n2. **安全与幂等保障**：若 Excel 工号与系统内置管理员账号冲突，整批事务回滚拒绝（防外部表格篡改管理员身份）；新导入人员默认按规范置为停用状态并生成 HMAC 签名与 AES 密文；按工号天然幂等，同一份表格重复导入第二次变化数为 0。","code":"src/main/java/com/cdwy/permission/service/directory/DirectorySyncService.java · service/ddd/domain/model/EmployeeDirectory.java","followups":[]},{"id":"Q3-01","cat":"C3","star":3,"tags":["需求规格","FR-01~51","文档规范"],"q":"你们的需求规格说明书（SRS）是怎么组织的？包含了哪些内容？如何保证需求描述既清晰又没有越界写成代码实现说明书？","quick":"第三轮需求规格说明书位于 `docs/third-review/01-requirements.adoc`，共定义了 **51 条功能需求（FR-01 ~ FR-51）** 和 **12 条非功能需求（NFR-01 ~ NFR-12）**。文档严格围绕**外部可观测的系统行为、输入输出契约、业务不变量与状态码/错误码验收条件**编写，明确界定三类使用者（权限管理员、普通用户、接入应用）、RBAC1 八条验收语义、RBAC2 三类职责约束语义以及范围外边界（如无会话表架构下不做动态职责分离 DSD、不做审批流），不把内部类名或 SQL 写法混充业务需求。","detail":"1. **三轮需求的演进脉络清晰可追溯**：\n   - **FR-01 ~ FR-16（第一轮 RBAC0 基线）**：登录认证、改密、人员（正式/外部/临时共用实体）、部门树、应用、角色、前端权限树（MENU/BUTTON）、API 资源、三组多对多授权绑定、个人导航、真实请求鉴权、5 类对象独立 `/status` 启停、控制台页面。\n   - **FR-17 ~ FR-39（第二轮 RBAC1 与跨系统统一身份）**：多级多继承与防环、最短有效来源解释、双后端策略切换、万名员工 Excel 同步预览与确认、统一身份 9+1 接口契约、CORS 跨域、控制台内置对象保护、全系统统一会话（`credentialVersion`）。\n   - **FR-40 ~ FR-51（第三轮 RBAC2、安全、可观测、缓存与响应式）**：RBAC2 约束生命周期（FR-40）、基数（FR-41）、静态职责分离 SSD（FR-42）、先决（FR-43）、BCrypt + AES-GCM 加密（FR-44）、HMAC-SHA256 验签与受控重签（FR-45）、MongoDB 日志（FR-46）、Redis 5 类读缓存（FR-47）、缓存即时失效（FR-48）、WebFlux+R2DBC 只读查询与安全（FR-49、FR-50）、新版课程系统批量后端权限码接口（FR-51）。\n2. **自带三空间测试设计表**：在 `01-requirements.adoc` 第 9~12 章中，FR-40 ~ FR-51 每一条需求在规格阶段就已经拆出了**等价类、边界、异常**三列验收标准，直接指导测试先行（TDD）编写用例。","code":"docs/third-review/01-requirements.adoc","followups":[{"fq":"第一轮检查老师提过的需求边界问题（比如不要建登录 Session 表、不要把外包人员建成独立表、不要把启停混在普通修改里），现在怎么防止回退？","fa":"全部写进了正式需求条目并用自动化测试锁死：例如 `Fr01AccountLoginTests` 直接查 MySQL `information_schema.tables` 断言库中不存在任何 `session` 表；`Fr04` 断言外部/临时人员共用 `sys_user`；`Fr15` 断言普通 `PUT` 编辑夹带 `enabled` 字段直接返回 `400 BAD_REQUEST`（Jackson 严格拒绝未知字段）。"}]},{"id":"Q3-02","cat":"C3","star":3,"tags":["等价类与边界值","正常与异常空间","必问"],"q":"评分标准明确要求“按照需求设计测试用例，覆盖正常空间和异常空间的等价类和边界值”。你们的后端测试代码是怎么落实这一点的？请举例说明！","quick":"我们按 FR-01 ~ FR-51 **一需求一测试类**组织在 `src/test/java/com/cdwy/permission/requirements/` 下，每个方法名以 `FRxx_` 开头、`@DisplayName` 写明需求验收点，并用 JUnit 5 `@Tag(\"等价类\")`、`@Tag(\"边界值\")`、`@Tag(\"异常\")` 显式标注三类空间，由 `scripts/build-test-traceability.py` 自动扫描源码生成 `04-test-traceability.adoc` 追踪表，确保 **51 条功能需求 100% 各自具备独立的等价类、边界值与异常测试**。","detail":"现场老师若随机抽查任意一条需求，可立即打开对应测试类指认以下典型例子：\n1. **FR-02（本人改密，`Fr02ProfileAndPasswordTests`）**：\n   - **正常等价类**：原密码正确且新密码符合策略，改密成功且旧 JWT 立即 401 失效（`FR02_passwordChangeInvalidatesOldTokens`）。\n   - **双侧边界值（On-point & Off-point）**：密码最短长度与字符种类边界——**8 位且含三类字符通过，7 位或仅两类字符拒绝**；BCrypt 算法上限边界——**72 字节密码通过，73 字节密码拒绝**（`FR02_passwordPolicyBoundaries`）。\n   - **异常空间**：原密码错误返回 `401 UNAUTHORIZED`，弱密码返回 `400 PASSWORD_POLICY_VIOLATION`（`FR02_passwordChangeCodes`）。\n2. **FR-03（用户维护，`Fr03UserMaintenanceTests`）**：\n   - **正常等价类**：新建/编辑/批量全库启停普通用户生效并保护内置管理员与本人。\n   - **双侧边界值**：登录名 `1` 位和 `64` 位通过、`65` 位报 400；姓名 `128` 字符通过、`129` 字符报 400；分页 `pageSize=1` 和 `100` 通过、`0` 和 `101` 及 `page=0` 报 400（`FR03_userFieldAndPagingBoundaries`）。\n   - **异常空间**：登录名重复 `409 USERNAME_EXISTS`、部门不存在 `404 DEPARTMENT_NOT_FOUND`、把管理员改为限期外部人员 `403 FORBIDDEN`、夹带未知 JSON 字段 `400 BAD_REQUEST`。\n3. **FR-04 / FR-26（外部与临时人员期限，`Fr04PersonTypeWindowTests` & `DualDesignBoundaryTests`）**：\n   - **精确到秒的时间边界值**：配置临时人员上限 3 天（如 11-18 创建，有效期至 11-21），在亚洲上海时区截止日当天 `23:59:59`（`2026-11-21T15:59:59Z`）断言 `usable == true`，**1 秒后次日零点 `00:00:00`（`2026-11-21T16:00:00Z`）断言 `usable == false`**；选 `11-22`（超上限 1 天）断言抛 `400 ACCESS_WINDOW_INVALID`！\n4. **FR-40 ~ FR-43（RBAC2 职责约束，`Fr40`~`Fr43`）**：\n   - **正常等价类**：创建基数/互斥/先决规则并校验合法授权放行。\n   - **边界值**：单条规则成员数上限 `500` 个；基数恰好达到上限 `maximum` 允许且**在上限处重复授予同一角色幂等不超限**；SSD 多成员上限 `maximum=2` 时同一用户通过两个角色合并持有 2 个权限允许、持有第 3 个权限拒绝；先决条件通过 RBAC1 间接继承满足时允许。\n   - **异常空间**：超基数 `409 RBAC_CARDINALITY_EXCEEDED`、触发互斥 `409 RBAC_MUTUAL_EXCLUSION`、缺先决或停用跨应用先决系统 `409 RBAC_PREREQUISITE_MISSING`、新建与已停用规则相同的重复规则 `409 RULE_EXISTS`、不存在规则 `404 RULE_NOT_FOUND`。","code":"src/test/java/com/cdwy/permission/requirements/Fr01~Fr51*Tests.java · docs/third-review/04-test-traceability.adoc","followups":[{"fq":"你们怎么证明结构化设计和 DDD 设计跑的是完全相同的验收标准，没有针对其中一套放水？","fa":"`requirements/ddd/` 包下的 46 个 `DddFr*Tests` 类直接 `extends Fr*Tests`，子类里没有任何重写放宽的断言，只有一行 `@TestPropertySource(properties = \"app.backend-strategy=ddd\")`；并且 `requirements/cache/` 包下的 28 个 `CachedFr*` / `DddCachedFr*` 子类再加上 `@ReadCacheEnabled` 打开真实 MongoDB 和 Redis 读缓存把统一身份测试在两条路线上又完整跑了一遍！"}]},{"id":"Q3-03","cat":"C3","star":3,"tags":["真实MySQL测试","事务回滚","JaCoCo覆盖率"],"q":"后端自动化测试连接的是 H2 内存库还是真实 MySQL？测试数据怎么隔离？覆盖率是多少？","quick":"后端集成测试**全部连接真实隔离的 MySQL 8.4、真实 MongoDB 7 与真实 Redis 7**（绝不用 H2 伪装 MySQL 外键、唯一键和 39 个触发器语义）！每个 Spring 测试上下文启动时直接执行线上部署用的 `docs/first-review/database-mysql.sql` 建表与建触发器，Hibernate 以 `ddl-auto=validate` 校验实体映射；测试方法通过事务回滚隔离数据（专门测试 `afterCommit` 驱逐 Redis 的 `FR48_committedWriteEvictsRedis` 则使用真实提交事务并自行清理）。主工程 **587(+1) 项**测试全通，JaCoCo **行覆盖率 98.21%（4,016/4,089）、分支覆盖率 89.62%（1,494/1,667）**。","detail":"1. **为什么坚持连真实 MySQL 8.4 + `ddl-auto=validate`？**\n   - H2 的 SQL 方言、外键级联、唯一索引大小写敏感性以及 `UUID_SHORT()` / `GROUP_CONCAT` 触发器行为与生产 MySQL 存在差异。用真实 MySQL 跑 `database-mysql.sql` 并开 `validate`，一旦部署 SQL 脚本与 JPA `@Entity` 字段类型不一致，测试启动瞬间就会报错（另有 `MySqlSchemaTests` 专项守护）。\n2. **覆盖率是怎么采集的？**\n   - `pom.xml` 配置 `jacoco-maven-plugin:0.8.14`，在 `prepare-agent` 阶段将 Java Agent 挂载到 Maven Surefire 测试 JVM 采集字节码执行探针，在 `verify` 阶段输出 HTML/XML 报告（归档于 `docs/third-review/evidence/jacoco/index.html`）。","code":"pom.xml#L142-L150 · src/test/java/com/cdwy/permission/MySqlSchemaTests.java · docs/third-review/evidence/jacoco/index.html","followups":[{"fq":"响应式模块 `reactive-identity-service` 的测试是怎么写的？用了什么测试工具？","fa":"位于 `reactive-identity-service/src/test/`，共 **23 项测试**（`Fr49ReactiveIdentityReadTests` 12 项、`Fr50ReactiveSecurityTests` 9 项、`RichRoleGraphTest` 2 项）。使用 Spring WebFlux 的 `WebTestClient` 和 Project Reactor 的 `StepVerifier`，先由 MVC 写入带真实 AES-GCM 密文与 HMAC-SHA256 签名的 MySQL 数据，再由响应式服务通过真实 R2DBC 读取解密验签，覆盖全部 5 条路由的等价类、分页/LIKE转义边界值与 400/401/403/404 异常契约。"}]},{"id":"Q3-04","cat":"C3","star":3,"tags":["前端测试代码","Playwright","E2E"],"q":"老师检查单第 3 项提到“权限管理系统前后端测试代码”，你们的**前端测试代码**写在哪里？是怎么测试前端的？","quick":"前端测试代码位于 `frontend-access-registry/tests/` 目录下，共 **8 个 `.test.cjs` 测试文件**，使用 Node.js 原生测试运行器 `node:test` 配合 `playwright-core` 驱动**真实 Chromium 浏览器**，对真实启动的后端服务执行端到端（E2E）黑盒验收——不 Mock 任何后端 API！同一套浏览器测试在 `structured` 和 `ddd` 两种后端模式下各完整跑一遍，26 × 2 = **52 项全部通过**；同时构建阶段执行 `vue-tsc --noEmit` 做全量 TypeScript 静态类型检查。","detail":"1. **8 个前端测试文件职责与三空间覆盖**：\n   - `fr16-demo-pages.test.cjs`：覆盖 FR-16 等价类（管理端各页渲染与个人权限直接来源）、边界值（**零管理权限普通员工登录只见自带工作台与个人中心，不发越权统计请求，手输 `/users` 自动跳回工作台**）、异常（个人中心改密原密码错误提示可读原因且保留当前会话，改密成功后强制重登）。\n   - `fr21-task-loop.test.cjs`：覆盖 FR-21 完整前端闭环（建角色 → 配菜单 → 绑 API → 授人员 → 切账号登录验证生效）、边界值（单继承边解除后继承权限从 `1` 变 `0`）、异常（界面点击建立成环继承边时后端返回 409、前端弹出可读错误且图谱不脏写）。\n   - `fr22-usability.test.cjs`：覆盖 FR-22 退出清理 Token 防后退、边界值（**`390px` 手机窄屏视口下侧栏自动折叠为抽屉、切换导航自动收起且页面 `scrollWidth <= innerWidth` 零横向溢出**）、异常（登录密码错误提示且不写 localStorage）。\n   - `records.test.cjs` / `effective.test.cjs` / `console.test.cjs` / `permission-mapping.test.cjs` / `refinements.test.cjs`：覆盖外部人员必填有效期、二次确认弹窗点“取消”零写入、全库「全部启用/全部停用」跳过保护账号、用户三合一弹窗暂存勾选与「确认授权」提交、菜单切换携带 `X-Client-Menu` 请求头等。","code":"frontend-access-registry/package.json · frontend-access-registry/tests/fr16-demo-pages.test.cjs · fr21-task-loop.test.cjs · fr22-usability.test.cjs","followups":[{"fq":"现场如果老师想看前端测试怎么跑，执行什么命令？","fa":"在 `frontend-access-registry` 目录下执行 `npm run build`（验证 `vue-tsc --noEmit` + Vite 生产打包）以及 `npm run test:e2e`（即 `node --test --test-concurrency=1 \"tests/*.test.cjs\"`）。"}]},{"id":"Q3-05","cat":"C3","star":2,"tags":["错误码契约","404与403边界","未知字段拒绝"],"q":"你们是如何保证所有接口的异常空间返回规范一致的？对于不存在的 ID、未匹配的路径或多余的 JSON 字段分别怎么处理？","quick":"全系统错误响应体统一为 `{code, message}`：① 格式错误、分页越界或请求 JSON 夹带未知字段（如普通更新偷传 `enabled`）统一返回 `400 BAD_REQUEST`；② 未带 Token、签名错误、过期、`aud` 不含当前系统或 `cv` 凭证版本已失效统一返回 `401 UNAUTHORIZED`；③ 已登录但无完整 RBAC 授权链或未登记 `@AppAccess`/`@BusinessAccess` 访问规则统一 Fail-Closed 返回 `403 FORBIDDEN`；④ 按 ID 操作不存在的资源返回 `404` 与明确的业务码（如 `USER_NOT_FOUND`、`RULE_NOT_FOUND`、`API_OPERATION_NOT_FOUND`），未匹配任何 Controller 的 `/api/**` 路径也放行给 MVC 返回统一 JSON `404` 而非误报 `403`；⑤ 唯一键、防环、内置对象保护及 RBAC2 约束冲突统一返回 `409` 及具体冲突码。","detail":"1. **一个极易踩坑的 Spring Security 细节（为什么访问不存在的 `/api/xxx` 不能直接弹 403？）**：\n   - 如果在 Spring Security 里简单写 `.anyRequest().denyAll()`，客户端请求一个拼错的 `/api/not-exist` 路径会被当成没权限返回 `403`，违反 REST 语义与 NFR-07。\n   - 我们的 `ApiAccessManager` 会先用 `RequestMappingHandlerMapping` 检查当前请求是否匹配了真实 Controller 方法：若无任何 Handler 匹配且已通过身份认证，则放行给 DispatcherServlet 抛出无路由异常，由 `ApiExceptionHandler` 输出统一的 `404 NOT_FOUND` JSON 错误体！\n2. **契约测试全覆盖**：`NfrContractTests` / `DddNfrContractTests`（各 23 项）专门对每一个业务错误码和所有按 ID 操作接口的不存在 ID 做了穷举回归。","code":"src/main/java/com/cdwy/permission/controller/common/ApiExceptionHandler.java · config/ApiAccessManager.java · src/test/java/com/cdwy/permission/NfrContractTests.java","followups":[]},{"id":"Q3-06","cat":"C3","star":3,"tags":["TDD测试先行","缓存提交测试","测试真实性"],"q":"大多数 Spring 集成测试方法都加了 `@Transactional` 测试完自动回滚。为什么测试 Redis 缓存失效（FR-48）时不能只靠回滚事务测试，你们是怎么测的？","quick":"如果测试方法本身包在未提交的回滚事务里，数据库虽然在事务内改了行并触发了 `sys_data_version` 变化，但**Spring 事务并没有真正 `commit`**，因此绑定在 `TransactionExecutionListener.afterCommit` 上的 `ReadCacheEviction` 根本不会被触发！如果只跑回滚测试，就会漏测 `afterCommit` 驱逐逻辑。为此我们在 `Fr48ReadCacheInvalidationTests.FR48_committedWriteEvictsRedis` 中专门采用**真实提交事务**：先向隔离 MySQL 提交测试数据并预热填充 Redis，再发起真实提交的 HTTP 写请求，随后立刻断言 Redis 中旧 Key 已被物理清空且下一次鉴权请求立即收回权限，测试结束后在 `@AfterEach` 显式清理数据。","detail":"我们在新增修复（如昨天修复 `MongoJournal` 守护线程未捕获异常处理器并新增 `MongoJournalTests`）时也严格执行了课程 TDD（红 → 绿 → 重构）：先写测试断言自定义 `UncaughtExceptionHandler` 生效、跑出 `AssertionFailedError` 红灯（验证 Java `ThreadGroup` 默认行为确实不满足要求），再补最小生产代码跑通绿灯。","code":"src/test/java/com/cdwy/permission/requirements/Fr48ReadCacheInvalidationTests.java · infrastructure/logging/mongo/MongoJournalTests.java","followups":[]},{"id":"Q3-07","cat":"C3","star":2,"tags":["JaCoCo覆盖率","98.21%分析","测试质量"],"q":"你们主工程 JaCoCo 行覆盖率达到了 98.21%（4,016/4,089），剩下的 73 行未覆盖代码是什么？是怎么在不写“无断言水测试”的前提下做到这么高覆盖率的？","quick":"高覆盖率来自两点：① **需求驱动的三空间全分支设计**——51 条功能需求每条都覆盖了正常等价类、双侧边界值和各种 400/401/403/404/409 异常分支，天然把业务与异常处理分支全部走通；② 恢复了 `MySqlSchemaTests` 不配固定 JWT 密钥的默认启动路径，真实覆盖了启动期的随机密钥回退分支，并在 `cache/` 包补齐了 28 个开启 Mongo+Redis 读缓存的重跑测试类，把缓存命中、未命中、故障降级、版本失配全部分支走通。剩余约 1.79% 未覆盖行主要是 JDK 标准算法（如 `MessageDigest.getInstance(\"SHA-256\")`、`Cipher.getInstance(\"AES/GCM/NoPadding\")`）在 JVM 中不可能抛出的受检异常 `catch (NoSuchAlgorithmException / GeneralSecurityException)` 兜底块以及 `main()` 静态入口。","code":"docs/third-review/evidence/jacoco/index.html · docs/third-review/04-test-traceability.adoc","followups":[]},{"id":"Q4-01","cat":"C4","star":3,"tags":["详细设计文档","文档结构","必问"],"q":"检查单第 4 项要求核对设计文档是否描述了“系统体系结构、领域模型、三种（四种）设计的对比分析、七大设计原则的分析”，请指出它们在文档中的具体章节和核心内容。","quick":"全部完整编写在 `docs/third-review/03-detailed-design.adoc` 中，完全对齐课程项目管理工程（`course-project-mgt`）的 AsciiDoc 规范，配有 10 张零交叉、符号与代码严格一致的架构与 UML 图：\n- **第 2 章《系统体系结构》**：描述双栈 Swarm 运行时拓扑、Nginx 四类流量分流表、主工程 7 层 + 响应式 3 层逻辑包图及各层职责/禁止事项。\n- **第 3 章《领域模型》**：统一 Stereotype 约定、DDD 13 个核心领域对象与多重性、RBAC2 策略领域模型、FullPower 响应式满血模型及与 DDD 的对比。\n- **第 4 章《四种设计的深度对比分析》**：总览结构化、DDD、满血模型（FullPower）和函数式设计，并用核心高频接口 `GET /api/apps/{code}/auth/me` 给出三套完整的类图与顺序图逐层对照。\n- **第 5 章《七大面向对象设计原则在架构中的体现》**：逐条给出 SRP、OCP、LSP、ISP、DIP、LoD、CRP 的真实类名证据与边界说明，外加 RBAC2 开闭原则专节与 GRASP 九大原则映射。","detail":"答辩现场展示路径建议：\n1. 先打开 `docs/third-review/README.adoc` 给老师看总目录（01 需求、02 数据库、03 详细设计、04 测试追踪、05 部署、upgrade 增量升级）。\n2. 打开 `docs/third-review/03-detailed-design.adoc`，按目录直接点进第 2、3、4、5 章，10 张图（`packages-and-deployment.png`、`package-architecture.png`、`domain-model-ddd.png`、`rbac2-policies.png`、`class-structured-auth-me.png`、`sequence-structured-auth-me.png`、`class-ddd-auth-me.png`、`sequence-ddd-auth-me.png`、`rich-model.png`、`reactive-auth-me-sequence.png`）全部内嵌且附有可编辑 `.svg` 矢量源链接。","code":"docs/third-review/03-detailed-design.adoc","followups":[{"fq":"你们文档里的 UML 类图和顺序图是怎么画的？为什么没有画状态机图？","fa":"① 所有 UML 图均严格遵守课程 UML 建模 skill 规范，由 `scripts/build-third-review-diagrams.py` 统一生成 SVG/PNG 并内置自动几何与源码符号校验：保证**框体 0 重叠、连线不穿框、连线 0 交叉、无 U 形折返线、Service 居中排版、顺序图消息编号与激活条严格对齐，且不使用模糊的 `«Entity»`/`«Ref»` 标签**（统一使用 `«Aggregate Root»`、`«Value Object»`、`«Domain Policy»`、`«Domain Service»`、`«Read Model»`、`«interface»`）。\n② **不画状态机图的严谨依据**：按课程 UML 规范，只有代码中存在显式多阶段状态枚举/整数常量与复杂状态迁移机的聚合才绘制状态机图；本系统中用户、角色、应用、权限、API 资源和 RBAC2 规则全部是布尔型二元启停开关（`enabled` / `active`），因此在第 3.1 节明确声明不虚构状态机图。"}]},{"id":"Q4-02","cat":"C4","star":3,"tags":["DDD领域模型","聚合边界","值对象"],"q":"请结合你们的 DDD 领域模型图，讲清楚你们划分了哪些聚合根、值对象和领域服务？为什么跨聚合只存 ID 而不直接持有对象引用？","quick":"我们在单一核心业务域“统一身份与 RBAC2 访问控制”下划分了 **7 个聚合根**（`Account`、`DepartmentNode`、`ManagedSystem`、`FrontendPermission`、`ProtectedResource`、`AccessRole`、`ConstraintRule`）、**2 个核心不可变值对象**（`AccessWindow` 期限窗口、`RoleGraph` 角色继承有向无环图）、**4 个领域服务**（`EmployeeDirectory`、`PermissionDirectory`、`AuthorizationSnapshot`、`ConstraintPolicy`）和 **3 个 RBAC2 领域策略**（`Cardinality`、`SeparationOfDuty`、`Prerequisite`）。跨聚合仅持 ID（如 `Account` 只存 `departmentId`、`FrontendPermission` 只存 `systemId`），是为了明确事务修改边界、防止级联加载大对象图以及避免跨聚合意外篡改状态。","detail":"1. **每个核心领域对象守护了什么真实的业务不变量（证明绝不是贫血模型改个名字）？**\n   - `Account`（聚合根）：封装 `usable(now)`（同时核验 `trusted && enabled && 未过期`）、内置管理员保护（禁止停用、删除或降级为有期限外部人员）、`changeStatus` / `changePassword` / `resetPassword` / `endSession` 自动轮换 `credentialVersion`（且重复停用幂等不重复递增版本）。\n   - `AccessWindow`（值对象）：按配置时区（如 `Asia/Shanghai`）计算外部人员（默认上限 180 天）与临时人员（默认上限 30 天）的精确截止 `Instant`（截止日次日零点不含），超限或正式员工设期限均抛 `ACCESS_WINDOW_INVALID`。\n   - `RoleGraph`（不可变值对象）：构造时拷贝不可变邻接表；`assertCanInherit(seniorId, inheritedId)` 拒绝自继承及**任何包含已停用中间角色在内的有向环路**；`effectivePaths(directRoleIds, activeRoleIds)` 用 BFS 展开有效角色并记录每条权限的最短继承路径。\n   - `FrontendPermission` & `ProtectedResource`（聚合根）：分别守护“按钮必须挂在同应用菜单下且无路由路径”、“内置菜单改名不改结构（`CONSOLE_BUILT_IN`）”、“同应用绑定校验”以及“最具体路由匹配（停用的具体路由覆盖宽泛通配路由，防越权绕过）”。\n   - `ConstraintRule` & `ConstraintPolicy`（聚合根 + 领域服务）：守护 1~500 非空不重复成员、策略参数接纳、同规则查重（`409 RULE_EXISTS`）及全局授权快照 `ConstraintSet` 校验。","code":"src/main/java/com/cdwy/permission/service/ddd/domain/model/ · docs/third-review/03-detailed-design.adoc#L134-L183","followups":[{"fq":"为什么正式员工、外部人员、临时人员没有设计成 `Account` 的三个继承子类？","fa":"第一轮检查明确指出三类人员的认证凭证、部门归属和 RBAC 授权机制完全相同，唯一的业务差异是“是否必须设置有效期及最大期限天数”。用 `kind` 属性配合不可变值对象 `AccessWindow`（组合优于继承，即合成复用原则 CRP）即可干净表达，而且当人员类型在正式与外部之间调整时无需跨表迁移或重建对象身份。"}]},{"id":"Q4-03","cat":"C4","star":3,"tags":["四种设计对比","函数式设计","选型结论"],"q":"评分标准要求重点“比较结构化设计、领域驱动设计、满血模型设计和函数式设计的不同”。请从核心思想、优缺点和适用场景做个总结对比。","quick":"四种设计的核心差异在于**“业务规则放在哪”与“I/O 副作用怎么组织”**：\n1. **结构化设计（事务脚本）**：过程与数据分离，贫血实体只装数据，Service 方法按流水线直接调 `JpaRepository`；优点是调用链短、直观易上手，缺点是复杂规则散落在过程分支中且与表结构强绑定。\n2. **DDD（充血领域 + 端口适配器）**：规则内聚在零框架依赖的聚合根、值对象和策略中，领域对象不碰数据库，由薄应用服务通过仓储端口协调 I/O；优点是业务不变量可纯内存毫秒级单测、可维护性与扩展性（如 RBAC2 策略 OCP）最强，代价是增加了领域映射与 Adapter 代码。\n3. **满血模型（FullPower，WebFlux+R2DBC）**：取消应用服务层，领域聚合（`RichAccount`/`RichApplication`/`RichRoleGraph`）直接持有仓储与验签端口，自驱按需异步拉取关联数据；省去了中间编排层转发，配合非阻塞流非常适合高并发只读鉴权节点。\n4. **函数式设计**：以不可变 `record`、`List.copyOf` 和无副作用的高阶函数管道（`RouterFunctions`、Reactor `Mono.flatMap/expand/zip`、Stream + `Consumer` 断言）替代命令式可变状态循环，组合性强且并发安全。","detail":"1. **工程选型结论（为什么同一个系统里主工程用 MVC/DDD，高频读拆独立 WebFlux 满血模块？）**：\n   - 管理端与写操作（建用户、调部门树、改角色继承、校验 RBAC2 三类约束、万行 Excel 导入、离线回填）具有**强多表事务一致性、悲观锁串行化与审计缓存联动**特征，Servlet + Spring MVC + DDD 声明式事务语义最稳健清晰。\n   - 接入应用每次页面跳转和接口调用都会触发的 5 类高频只读查询（`/auth/me`、权限码校验、菜单树、部门目录）**读多写少、无写事务锁竞争**，用独立 `reactive-identity-service`（WebFlux + R2DBC + 满血模型）承载，实测容器内存仅 `183 MiB`（约为 MVC 的 1/3），等待 MySQL I/O 期间完全释放 EventLoop 线程，支持独立水平扩容。\n2. **函数式设计的诚实边界**：\n   - 在 Java 企业应用中并非纯函数式（Haskell 式）：数据库读写、系统时钟 `Clock`、Redis 驱逐、MongoDB 队列本质是外部副作用；我们遵循“**函数式内核，命令式/响应式外壳（Functional Core, Imperative/Reactive Shell）**”，把路径展开、权限并集去重、RBAC2 集合断言写成无共享状态的流变换，把 I/O 收口在端口边界。","code":"docs/third-review/03-detailed-design.adoc#L222-L321","followups":[]},{"id":"Q4-04","cat":"C4","star":3,"tags":["七大设计原则","OCP开闭原则","GRASP"],"q":"请逐一说明面向对象“七大设计原则”在你们项目代码里是怎么体现的？有没有哪些地方做了工程权衡？","quick":"我们在 `03-detailed-design.adoc` 第 5 章对七大原则全部给出了真实源码举证，绝不空谈概念：\n1. **单一职责（SRP）**：如缓存拆为 `ReadCacheAspect`（拦截）、`ReadSnapshot`（版本摘要）、`ReadCacheEviction`（事务提交清理）三类各司其职；`Protection` 专职加密签名。\n2. **开闭原则（OCP）**：DDD 路线下 RBAC2 定义 `AssignmentConstraint` 接口，`ConstraintPolicy` 通过 `Map<String, AssignmentConstraint>` 动态路由 `Cardinality`、`SeparationOfDuty`、`Prerequisite`，新增约束类型无需改 `ConstraintPolicy` 和 `DddDutyService`。\n3. **里氏替换（LSP）**：`structured` 与 `ddd` 实现相同的 12 个 `*UseCase` 接口，46 组 `DddFr*Tests extends Fr*Tests` 原样替换全部通过。\n4. **接口隔离（ISP）**：用例层拆为 15 个窄 `UseCase`，DDD 仓储拆为 8 个端口，WebFlux `Integrity` 只暴露只读验签与解密方法。\n5. **依赖倒置（DIP）**：Controller 只依赖 `service.port`，DDD 应用层只依赖领域仓储接口，领域层零 Spring/JPA 依赖，由 ArchUnit 强制校验。\n6. **迪米特法则（LoD）**：调用 `graph.shouldInherit(...)`、`account.usable(now)`、`resource.authorityCode()`，不把对象内部邻接表或字段掏出来在外部拼逻辑。\n7. **合成复用（CRP）**：生产代码全用构造器注入与对象组合（如 `AccessWindow` 组合进 `Account`、`ConstraintPolicy` 组合策略 Map、`CloneFactory` 拷贝），零业务继承。","detail":"**主动坦诚说明的工程权衡边界（老师最欣赏不吹牛、懂边界的回答！）**：\n- 在结构化路线 `DutyService` 中，按事务脚本范式保留了 `switch (rule.getKind())`，新增约束需改 `switch` 分支——这恰恰是为了与 DDD 路线的 `AssignmentConstraint` 策略模式形成鲜明教学对照。\n- 在 OCP 边界上，`ConstraintPolicy` 对“基于现有角色/权限分配快照的新规则算法”完全闭合；但如果未来新增一种依赖客户端 IP 或登录时间窗的动态规则，超出当前 `ConstraintRule` 表字段和 `ConstraintSet` 快照结构，仍需演进 DDL 与 DTO。\n- 在 DIP 边界上，跨双路线共用的底层表签名巡检与修复工具 `IntegrityService` 直接注入了 JPA `EntityManager` 操作三张物理签名表，因为它本身就是面向物理存储表的运维基础设施。","code":"docs/third-review/03-detailed-design.adoc#L322-L370","followups":[{"fq":"如果老师追问 GRASP 九大职责分配原则（比如“信息专家”和“纯虚构”），你们项目里怎么对应？","fa":"- **信息专家（Information Expert）**：谁拥有完整数据谁承担判断职责——`RoleGraph` 持有完整继承边，所以防环和最短路径计算在 `RoleGraph`；`ProtectedResource` 持有接口启用状态与权限码，所以 `authorityCode()` 在 `ProtectedResource`。\n- **纯虚构（Pure Fabrication）**：领域概念里没有“JPA 适配器”、“VO 拷贝器”、“AES 加密器”、“Mongo 异步日志器”，为了不污染 `Account` 和 `AccessRole` 的高内聚，专门虚构出 `JpaAccountRepositoryAdapter`、`UserVoMapper`、`Protection`、`MongoJournal` 这些纯技术类承担基础设施职责。"}]},{"id":"Q4-05","cat":"C4","star":2,"tags":["数据库设计","概念ER与物理表","外键约束"],"q":"如果老师问数据库设计：你们的概念 ER 图有几个实体？MySQL 物理表有几张？为什么概念 ER 图的实体数远少于物理表数？","quick":"遵循第一轮检查确立的建模准则“**概念 ER 图只表达核心业务对象，实体数必须小于等于物理表数**”：概念 ER 图仅保留 **6 类核心概念**（用户、部门、应用系统、角色、前端权限、API 资源）；而物理数据库包含 **14 张业务与审计表（带 17 个外键）+ 1 张技术版本表 `sys_data_version`（共 15 张表）**。多出来的表分别是：多对多关联映射表（`sys_user_role`、`sys_role_permission`、`permission_api`、`sys_role_hierarchy`）、主副拆分凭证表（`sys_account`）、RBAC2 规则与成员表（`sys_rbac_constraint`、`sys_rbac_member`）、业务审计表（`sys_audit_log`）以及触发器版本表（`sys_data_version`）。","detail":"物理表层显式声明了 17 个外键、唯一索引（如同一应用内 `(http_method, path_pattern)` 唯一、`operation_id` 唯一、同一父部门下名称唯一）以及自继承检查约束 `CHECK (senior_role_id <> inherited_role_id)`，与业务层校验形成双保险；DDD 的 `Jpa*Adapter` 在捕获数据库唯一约束异常时就地翻译为稳定的 `409 DATA_CONFLICT`。","code":"docs/third-review/02-database-design.adoc · docs/first-review/database-mysql.sql","followups":[]},{"id":"Q4-06","cat":"C4","star":2,"tags":["UML一致性","自动图校验","类图与顺序图"],"q":"很多项目的设计文档画完图之后改了代码，导致 UML 类图和顺序图里的方法名跟源码对不上。你们是怎么保证 10 张设计图与当前 Java 源码 100% 一致的？","quick":"我们的全部 10 张架构图、类图和顺序图均由 `scripts/build-third-review-diagrams.py` 代码化生成，并在脚本末尾内置了**几何防重叠/防交叉校验 + 源码符号一致性自动校验**：脚本直接读取 `src/main/java` 与 `reactive-identity-service/src/main/java` 下的真实源文件，核对图中出现的每一个类名、接口名、核心方法名和 Stereotype 是否真实存在，任一类名或方法改名失配、框体压线或连线交叉都会直接报错退出，从根本上杜绝了“图码两张皮”。","code":"scripts/build-third-review-diagrams.py · docs/third-review/03-detailed-design.adoc#L403-L425","followups":[]},{"id":"Q5-01","cat":"C5","star":3,"tags":["包结构","先分层后分模块","ArchUnit"],"q":"检查单第 5 项考察“代码的体系结构是否清晰合理”。请展示你们项目的包结构是如何组织的，以及你们怎么防止组员多人协作时破坏分层依赖规则？","quick":"主工程严格采用**“先按职责分层、层内再按业务模块分包”**的拓扑，绝不混放层与模块；独立响应式服务 `reactive-identity-service` 采用“函数式路由层 `api` → 满血领域层 `domain` → R2DBC 基础设施层 `infrastructure`”三层结构。更重要的是，我们没有停留在口头约定，而是编写了 **`DualDesignBoundaryTests`（基于 ArchUnit 1.5.1）** 和 **`RichRoleGraphTest`**，每次 `mvn test` 都会静态扫描编译后的全量生产类字节码，一旦有人在 Controller 里引用了 Entity/具体 Service，或者在 DDD 层引用了 JPA/Repository，构建直接红灯失败！","detail":"1. **主工程 `com.cdwy.permission` 顶层包一览（职责清晰、单向依赖）**：\n   - `controller.{auth,user,organization,system,role,permission,resource,rbac,identity,directory,audit,common}`：仅处理 HTTP 路由、参数校验、调用 `*VoMapper`（CloneFactory）转换 DTO/Command 与 Result/VO，**只依赖 `service.port.*`**。\n   - `dto.*` / `vo.*`：严格分离入参 DTO 与出参 VO，全部以 `DTO` / `VO` 结尾，绝不把 JPA Entity 直接暴露给前端 JSON（防止泄露 `passwordHash`、`credentialVersion`、`signature`）。\n   - `service.port.*`：12 个双实现业务 `UseCase` 接口 + 3 个共用运维端口 + 不可变 `Command`/`Result` record 与业务异常体系。\n   - `service.{auth,user,...,rbac,identity,directory}` & `service.structured.rbac`：结构化事务脚本实现（`@ConditionalOnProperty(..., matchIfMissing=true)`）。\n   - `service.ddd.application.*`：DDD 薄应用服务（`@ConditionalOnProperty(..., havingValue=\"ddd\")`），管理 `@Transactional` 并编排领域对象。\n   - `service.ddd.domain.{model,repository}`：**核心纯净领域层**——零 JPA 注解、零 `org.springframework` import！\n   - `infrastructure.{persistence,security,integrity,logging,cache,excel}`：8 个 `Jpa*Adapter`、JWT 与路径匹配器、AES/HMAC 保护、Logback+Mongo 日志、Redis 读缓存切面、自研 Excel 解析器。\n   - `repository.*` & `entity.*`：Spring Data JPA 仓储接口与 14 张业务表实体。\n2. **响应式工程 `com.cdwy.permission.reactive` 三层包**：\n   - `api`（`IdentityRoutes`） → `domain`（`RichAccount`、`RichApplication`、`RichRoleGraph`、`IdentityRepository`、`Integrity`、`IdentityFailure`） → `infrastructure`（`MysqlIdentityRepository`、`SharedIntegrity`、`ReactiveIdentityConfiguration`）。","code":"src/test/java/com/cdwy/permission/DualDesignBoundaryTests.java#L29-L55 · reactive-identity-service/src/test/java/com/cdwy/permission/reactive/RichRoleGraphTest.java","followups":[{"fq":"为什么 `AuditTrailService`（业务审计）和 `IntegrityService`（HMAC 巡检重签）没有像 12 个业务模块那样各写两套（结构化一套、DDD 一套）？","fa":"因为它们与 `JwtTokenService`、`Protection` 一样属于跨路线共用的纯技术支撑服务，不包含结构化与面向对象在领域建模上的范式分歧。把 12 个真正有业务规则的模块做双实现，而让两条路线共用同一套底层技术服务，恰恰体现了合理的架构边界，避免了为了凑双实现而机械复制粘贴技术代码。"}]},{"id":"Q5-02","cat":"C5","star":2,"tags":["主工程与响应式拆模块","类加载隔离","架构合理性"],"q":"为什么你们把 WebFlux + R2DBC 做成了独立 Maven 模块 `reactive-identity-service`，而不是直接把 `spring-boot-starter-webflux` 加进主工程同一个 `pom.xml` 里？","quick":"这是非常关键的 Spring Boot 架构原因：第一，在同一个 Spring Boot 进程里如果同时引入 `spring-boot-starter-webmvc` 和 `spring-boot-starter-webflux`，Spring Boot 默认只会以 **Servlet（Tomcat 阻塞模型）** 启动，`WebFlux` 的非阻塞响应式容器和 `@EnableWebFluxSecurity`（`SecurityWebFilterChain`）根本不会生效，或者与 Servlet `SecurityFilterChain` 产生冲突；第二，主工程含有 JPA/JDBC 阻塞驱动，独立成 `reactive-identity-service` 才能在 `pom.xml` 中彻底排除 `spring-jdbc`，确保从 Netty EventLoop 到 `r2dbc-mysql` 全链路 100% 纯异步非阻塞，并且在 Swarm 上使用独立只读账号与 384M 轻量容器独立部署扩缩容！","detail":"这一点如果老师问到，答出“**WebMVC 与 WebFlux 同进程会退化为 Servlet 阻塞容器且两套 SecurityFilterChain 冲突**”以及“**物理排除 `spring-jdbc` 保证纯非阻塞与只读数据库账号最小权限**”，直接展现扎实的基本功！","code":"reactive-identity-service/pom.xml#L18-L32 · deploy/stack.yml#L75-L115","followups":[]},{"id":"Q5-03","cat":"C5","star":2,"tags":["DTO与VO分离","分层对象边界","防越权注入"],"q":"从 Controller 到 UseCase Port 再到 DDD 领域层和 JPA 实体层，你们分了 DTO、Command、Domain Object、Entity、Result、VO，为什么要这么严格隔离，直接把 Entity 或 DTO 传到底不行吗？","quick":"直接传 Entity 或 DTO 有三大严重隐患：① **安全隐患（Mass Assignment 与敏感字段泄露）**——如果 Controller 直接接收或返回 `UserAccount` Entity，客户端可在 JSON 里偷塞 `administrator: true` 或 `enabled: true` 提权，响应也会把 `passwordHash`、`credentialVersion`、`signature` 暴露出去；② **破坏双后端实现替换**——`UseCase` 端口同时服务 `structured` 和 `ddd`，若返回 JPA Entity（带 Hibernate 延迟加载代理），DDD 领域层就会被迫耦合 JPA；③ **API 契约与存储解耦**——数据库加列（如第三轮新增 `signature` 列和 `sys_data_version` 表）无需改动任何对外 VO 与前端契约。配合编译期 `CloneFactory` 代码生成，对象转换无反射性能损耗。","code":"src/main/java/com/cdwy/permission/dto/ · vo/ · service/port/data/","followups":[]},{"id":"Q5-04","cat":"C5","star":2,"tags":["纯净领域层","DutyConstraintConfig","装配边界"],"q":"你们的 DDD 领域层（`service.ddd.domain.*`）既然连 `org.springframework` 的 `@Component` / `@Service` 注解都不允许引，那像 `ConstraintPolicy` 和三个 RBAC2 策略类是怎么被 Spring 注入到 `DddDutyService` 里的？","quick":"采用标准的**外围配置层装配（Configuration-based Wiring）**：`ConstraintPolicy`、`Cardinality`、`SeparationOfDuty`、`Prerequisite` 在 `service.ddd.domain.model` 包内全部是零框架注解的纯 Java 类（POJO），完全可以在脱离 Spring 容器的 JUnit 单测（如 `DualDesignBoundaryTests`）中直接 `new` 出来毫秒级测试；而在运行期，由外围 `config` 包下的 `DutyConstraintConfig`（标注 `@Configuration` 和 `@ConditionalOnProperty(name=\"app.backend-strategy\", havingValue=\"ddd\")`）通过 `@Bean` 方法将三个策略组装进 `ConstraintPolicy` 暴露给应用层 `DddDutyService`。","code":"src/main/java/com/cdwy/permission/config/DutyConstraintConfig.java · service/ddd/domain/model/ConstraintPolicy.java","followups":[]},{"id":"Q6-01","cat":"C6","star":3,"tags":["三套代码同题走读","GET /auth/me","必问"],"q":"如果老师让你们在 IDE 里打开同一个接口（例如 `GET /api/apps/{systemCode}/auth/me`）在**结构化设计、DDD 设计、Fullpower 满血设计**下的三套源码，现场讲出它们代码写法的本质区别，你们怎么讲？","quick":"直接按下面三个类依次打开对照，30 秒讲透：\n1. **结构化 `ApplicationIdentityService.current()`**：直接注入 5 个 `JpaRepository`（`BusinessSystemRepository`、`UserAccountRepository`、`UserRoleRepository`、`RolePermissionRepository`、`PermissionApiRepository`），查出贫血 JPA 实体后，在 Service 方法里用 `for/if` 过程代码一步步过滤 `trusted`、`active`、展开角色、去重权限码并拼出返回结果。\n2. **DDD `DddApplicationIdentityService.current()`**：源码里**没有任何 `JpaRepository` 或 `Entity`**，只依赖 6 个领域仓储接口；它按层增量加载角色子图后构造领域服务 `AuthorizationSnapshot`，由 `Account.usable(now)` 判断账号可用性、由 `snapshot.effectiveRoles(...)` / `snapshot.grantedIn(...)` 计算有效角色与权限、由聚合根 `ProtectedResource.authorityCode()` 自己裁决是否输出后端权限码——应用服务只做薄编排。\n3. **满血 FullPower `IdentityRoutes` → `RichApplication.current()` → `RichRoleGraph.access()`**：**完全没有 ApplicationService 层**！路由层拿到已认证 `Principal` 后直接调领域聚合 `RichApplication.current(user, code)`；`RichApplication` 和 `RichRoleGraph` 自己持有 `IdentityRepository` 与 `Integrity` 端口，内部用 Reactor `Mono.expand(this::loadNext)` 递归异步展开多层继承，再用 `Mono.zip` 并行拉取应用、权限树与授权记录完成验签计算。","detail":"**现场指认代码的三个高光细节**：\n- 在 **DDD** 的 `DddApplicationIdentityService.roleContext(userId)` 中，展示“按层增量加载”：从用户的直接角色出发，只对 `enabled` 的角色查询下一层继承边 `assignments.hierarchyFrom(enabled)`，停用的中间角色在加载阶段就自然截断，不把全库无关角色捞进内存。\n- 在 **FullPower** 的 `RichRoleGraph.java` 第 37 行，指给老师看 `.flatMap(roots -> Mono.just(new Traversal(roots)).expand(traversal -> loadNext(traversal)).last()...)`：一句话用响应式 `expand` 算子优雅替代了传统阻塞式的 `while` 循环查库，每次 `loadNext` 发出一次批量 R2DBC `IN (...)` 非阻塞查询，直到 `pending.isEmpty()` 返回 `Mono.empty()` 自动终止递归！\n- 在三套实现中，内置管理员角色（`rbac-admin` 等）在非 `rbac` 接入应用（如课程系统）的 `/auth/me` 返回列表里都会被过滤排除，三套代码业务契约 100% 对齐。","code":"ApplicationIdentityService.java · DddApplicationIdentityService.java · RichApplication.java · RichRoleGraph.java","followups":[{"fq":"你们在 WebFlux 里的 `RichAccount`、`RichApplication`、`RichRoleGraph` 是 Spring 单例 Bean，这和传统阻塞式 OO 里“每个实体实例自带数据字段又注入 Repository”的 FullPower 满血模型有什么异同？","fa":"我们在设计文档 3.5 节专门分析了这一点：**核心本质相同**——都取消了应用服务层，让领域聚合亲自持有仓储端口自驱加载关联并完成业务裁决（而非由外部 Service 把数据喂给它）；**载体形态针对响应式并发做了适配**——在 WebFlux 中，单次请求在多个 EventLoop 线程间异步切换，若单例聚合持有可变实体字段会引发并发串号，因此我们让 `Rich*` 聚合持有端口与领域行为，而让每次查询产生的数据以不可变 `record`（`Principal`、`Access`、`Menu`）在 `Mono` 流中传递，既实现领域自驱，又保证 100% 响应式线程安全。"}]},{"id":"Q6-02","cat":"C6","star":3,"tags":["RBAC2职责约束","开闭原则OCP","必问"],"q":"第三轮第一条核心要求：“实现 RBAC2（基数、互斥、共现/先决），并在约束的设计和实现达成系统的开闭原则”。请详细讲讲你们是怎么在用户-角色、角色-权限上实现这三种约束并达成开闭原则的？","quick":"我们在 `sys_rbac_constraint` 和 `sys_rbac_member` 两张表上持久化规则，并在结构化与 DDD 双路线上同步实现：\n1. **三种约束全覆盖两类关系**：\n   - **基数（`LIMIT` / `Cardinality`）**：支持限制某角色的最大直接用户数（`USERS`）、每用户的最大直接角色数（`ROLE`）、每角色的最大直接权限数（`PERMISSION`），超限报 `409 RBAC_CARDINALITY_EXCEEDED`。\n   - **互斥 / 静态职责分离（`SSD` / `SeparationOfDuty`）**：支持在 `ROLE`（用户的有效角色集，含继承）和 `PERMISSION`（**同时检查单个启用角色的有效权限集 + 同一用户所有有效角色合并后的权限集**）上限制最多同时持有 `maximum` 个成员（默认 `1` 即两两互斥），超限报 `409 RBAC_MUTUAL_EXCLUSION`。\n   - **共现 / 先决（`REQUIRES` / `Prerequisite`）**：成员 `[A, B]`，要求用户拥有角色 B 时必须同时拥有有效角色 A（可经继承获得），或角色拥有权限 B 时必须同时拥有有效权限 A，缺失报 `409 RBAC_PREREQUISITE_MISSING`。\n2. **开闭原则（OCP）落地**：在 DDD 路线中定义纯 Java 策略接口 `AssignmentConstraint`（含 `kind`、`accepts`、`validate`、`same` 四个方法），领域服务 `ConstraintPolicy` 仅持有 `Map<String, AssignmentConstraint>`，**零 `if/switch` 分支**；新增一种约束类型只需新建一个实现类并在 `DutyConstraintConfig` 注册即可，无需修改 `ConstraintPolicy`、`DddDutyService` 或任何授权应用服务！","detail":"**老师极大概率追问的 4 个魔鬼细节（答出来直接满分！）**：\n1. **为什么权限互斥（`SSD` + `PERMISSION`）不仅要查单个角色，还要查“同一用户全部角色合并后的权限集合”？**\n   - 假设规定“采购申请权限 P1”与“采购审批权限 P2”互斥。如果只检查单个角色，管理员完全可以建角色 R1（含 P1）和角色 R2（含 P2）——单看 R1、R2 都不违规，然后把 R1 和 R2 **同时分配给同一个员工张三**，张三就同时拿到了 P1 和 P2，绕过了职责分离！因此我们的 `ConstraintSet.permissionsOfUsers()` 会把每个用户所有启用角色（含继承）的有效权限合并后再跑一次 `SeparationOfDuty` 校验，彻底堵死拆角色绕过漏洞！\n2. **哪些写操作会触发 RBAC2 约束校验？漏掉一个就会出脏数据！**\n   - 全部 8 类会改变有效授权集合的入口都在事务内加悲观锁并触发 `duties.validate()`：① 用户分配/变更角色；② 角色分配/变更权限；③ 新增角色继承边；④ 启用角色 / 启用权限 / 启用或停用应用（注意：**停用应用也会检查**！比如权限 A 在应用 S1，权限 B 在应用 S2，规则要求有 B 必有 A；若某角色同时有 A 和 B，此时单独停用应用 S1 会导致 A 失效而 B 仍有效，破坏共现约束，系统会直接拦截报 `409 RBAC_PREREQUISITE_MISSING` 并回滚，见测试 `FR43_disablingSystemMustPreserveCrossSystemPrerequisite`！）；⑤ 员工 Excel 批量同步补授角色；⑥ 管理员对异常授权行执行 HMAC 重签恢复生效；⑦ 新建启用的约束规则（立即校验存量数据，存量违规直接拒绝创建并回滚）；⑧ 重新启用已停用的约束规则！\n3. **重复创建相同的约束规则怎么判定的？**\n   - 由策略接口的 `same(a, b)` 多态决定：对于 `SSD` 互斥规则，成员 `[R1, R2]` 与 `[R2, R1]` 顺序无关，且 `maximum=null` 与 `maximum=1` 等价，均判为重复返回 `409 RULE_EXISTS`（含与已停用规则比对）；而对于 `REQUIRES` 先决规则，`[A, B]`（有 B 需有 A）与 `[B, A]`（有 A 需有 B）方向相反，因此 `Prerequisite.same()` 重写了默认方法，严格按顺序区分先后！\n4. **为什么不做会话级动态职责分离（DSD）？**\n   - 第一轮检查要求系统不建登录 Session 表，无状态 JWT 不支持“单次会话只激活部分角色”，用户登录后始终拥有全部有效角色并集，无运行时激活态载体，已在 SRS 第 9 节严谨论证。","code":"AssignmentConstraint.java · ConstraintPolicy.java · Cardinality.java · SeparationOfDuty.java · Prerequisite.java · DutyConstraintConfig.java","followups":[]},{"id":"Q6-03","cat":"C6","star":3,"tags":["BCrypt","AES-GCM","HMAC-SHA256","防篡改"],"q":"第三轮第二条核心要求：“用户密码采用 BCrypt 加密，姓名、电话用 AES 加解密；用户信息、用户与角色关系、角色与权限关系用 HMAC 签名防止篡改”。请讲清楚具体的算法参数、存储格式以及检测到数据库被篡改后的处理机制！","quick":"我们在 `Protection`、`EncryptedText`、`SignatureListener`（MVC）和 `SharedIntegrity`（WebFlux）中实现了完全一致的三层密码学防护：\n1. **用户密码**：Spring Security `BCryptPasswordEncoder`（随机盐单向慢散列，存在 `sys_account.password_hash`）。\n2. **姓名与电话**：采用 **`AES/GCM/NoPadding`**（256 位密钥，每次加密由 `SecureRandom` 生成 **96 位 / 12 字节随机 IV**，128 位认证 Tag），落库格式为 `v1:<Base64(12字节IV + 密文 + Tag)>`。同名用户每次加密密文完全不同；JPA 通过 `@Convert(converter = EncryptedText.class)` 自动透明加解密。\n3. **三张表防篡改签名**：对 `sys_user`（`UserAccount`）、`sys_user_role`（`UserRole`）、`sys_role_permission`（`RolePermission`）实现 `SignedRow`，用 **`HmacSHA256`** 对主键与全部关键业务字段按 **4 字节长度前缀编码**后计算 64 位十六进制签名存入 `signature` 列；读取时用 `MessageDigest.isEqual` 常量时间验签，一旦被篡改则标记 `trusted = false`，该用户立即无法登录、被篡改的授权边立即不参与权限计算，并由管理员在核实后通过专门的重签接口受控修复。","detail":"**老师最爱追问的 5 个密码学与工程防坑点**：\n1. **为什么 AES 选 `AES-GCM` 模式而不是 `AES-ECB` 或普通 `AES-CBC`？**\n   - `ECB` 相同明文产生相同密文（看数据库就能猜出哪些人同名或同手机号）；`CBC` 若不额外配 MAC 易受 Padding Oracle 攻击；`AES-GCM` 是标准的认证加密（AEAD），配合每次随机 12 字节 IV，既保证语义安全（同名不同密文），又自带 128 位完整性校验标签，密文被改任意 1 bit 解密直接返回 `null` -> 转为 `EncryptedText.BROKEN` 哨兵值！\n2. **为什么解密失败要返回 `EncryptedText.BROKEN`（`\\u0000invalid-cipher`）而不是直接在 `AttributeConverter` 里抛异常？**\n   - 如果某一行用户的密文在数据库里被DBA误改损坏了，Converter 直接抛异常会导致管理员分页查询整个用户列表（`GET /api/users`）直接报 500 整页崩溃，连是谁坏了都查不出来！返回 `BROKEN` 哨兵后，`SignatureListener.@PostLoad` 检测到字段含 `BROKEN` 立即把该行 `trusted` 置为 `false`（阻断该异常账号登录与普通修改），而其他正常用户依然能正常分页加载，管理员还能通过 `GET /api/integrity` 精确定位到异常表名和主键 ID！\n3. **为什么 HMAC 签名时要在每个字段前加 4 字节长度前缀（`null` 写 `-1`）？**\n   - 如果只是简单把字段拼成字符串 `a + b` 再算 HMAC，那么 `(\"admin\", \"1\")` 和 `(\"admi\", \"n1\")` 拼出来都是 `\"admin1\"`，或者 `null` 与空串 `\"\"` 无法区分，会产生**规范化拼接碰撞漏洞**！写入 4 字节 `int` 字节长度前缀（`null` 为 `-1`，空串 `\"\"` 为 `0`）从数学上保证了字段边界唯一无歧义。\n4. **为什么验签比对要用 `MessageDigest.isEqual` 而不是 `String.equals`？**\n   - `String.equals` 遇到第一个不相等的字节就提前返回，存在时序侧信道（Timing Attack）风险；`MessageDigest.isEqual` 执行常量时间字节数组比较。\n5. **姓名被 AES 随机 IV 加密后，用户管理页的搜索框怎么实现模糊查询和数据库分页？**\n   - 随机 IV 密文无法在 SQL 层对姓名做 `LIKE '%张%'`；若全表查进内存解密再过滤会破坏一万名员工的数据库分页性能。因此我们按业务规范将模糊搜索明确绑定在明文索引列**登录账号/工号（`username`）**上执行数据库分页检索，接口返回当前页 20 条记录后再解密姓名与电话。","code":"Protection.java · EncryptedText.java · SignatureListener.java · IntegrityService.java · SharedIntegrity.java","followups":[{"fq":"如果数据库里一条 `sys_user_role` 记录被黑客把普通员工改成了管理员角色 ID，管理员在页面上随便编辑保存一下能把签名“洗白”吗？","fa":"**不能！** `SignatureListener` 在 `@PreUpdate` 中首先检查 `if (!row.getTrusted() ...) throw new ConflictException(\"INTEGRITY_INVALID\", \"请先核实并恢复异常记录\")`——任何普通业务修改遇到不可信篡改行都会直接报 409 拒绝覆盖！必须先恢复正确数据，再由管理员调用专用受控入口 `POST /api/integrity/{table}/{id}/resign`（加悲观锁 + 重新验算全部 RBAC2 约束通过后才允许落签）。"}]},{"id":"Q6-04","cat":"C6","star":2,"tags":["RBAC1角色继承","防环与悲观锁","最短路径"],"q":"在 RBAC1 角色继承图上，如果两个管理员并发执行反向加边（一个加 A→B，另一个同时加 B→A），或者中间角色被停用了，你们怎么保证图无环且权限计算正确？","quick":"写路径上，无论结构化还是 DDD，在修改角色继承、删除角色或校验 RBAC2 约束前，都会先调用 `RoleRepository.lockHierarchyRoles()`（对角色表按主键升序加 `PESSIMISTIC_WRITE` 悲观写锁，即 `SELECT ... FOR UPDATE`），把并发反向加边强制串行化，因此 `A→B` 和 `B→A` 并发请求必定一成一败（后者报 409 成环冲突），且按 ID 排序加锁不会死锁。当中间角色停用时：① **防环检查仍包含已停用角色**（防止停用期间建环、重新启用瞬间成环）；② **有效权限展开遇到停用角色立即停止向下穿透**，阻断经过该角色的路径，但保留数据库中的继承边，重新启用后自动恢复。","detail":"此外，在「权限来源」查询（FR-19）中，`RoleGraph.effectivePaths` / `StructuredRoleGraphService` 采用**广度优先搜索（BFS）**，首次到达某有效角色所记录的前驱链天然就是**最短有效继承路径**，并在前端区分展示“直接拥有”与“继承获得（展示 `高级角色 → ... → 目标角色` 最短链）”。","code":"src/main/java/com/cdwy/permission/service/ddd/domain/model/RoleGraph.java · repository/role/RoleRepository.java","followups":[]},{"id":"Q6-05","cat":"C6","star":2,"tags":["前后端权限分离","菜单树容器","granted=false"],"q":"为什么你们把“菜单/按钮（`sys_permission`）”和“后端 API 资源（`api_resource`）”拆成两个独立对象再用 `permission_api` 多对多绑定？个人菜单接口返回的 `granted: false` 是什么意思？","quick":"1. **前后端权限解耦（第一轮核心建模要求）**：前端菜单/按钮决定“界面上能看到什么导航和按钮”，后端 API 资源决定“HTTP 请求能调用哪个接口”。一个业务按钮（如“确认授权”或“修改课程”）往往需要调用多个后端接口，而多个菜单页面也可能共用同一个基础查询接口，因此必须拆为两类独立资源并建立同应用内的 `M:N` 绑定，形成 `用户 → 角色(含继承) → 菜单/按钮 → API 资源` 的完整授权链。\n2. **`granted: false` 祖先容器防越权设计（FR-13）**：假设菜单树有三层 `系统管理 → 用户中心 → 新增按钮`，如果只给某角色单独授予了第三层的 `新增按钮`（按 FR-11 授权以节点为单位，不隐式扩散给父子），为了让前端侧栏能正常渲染出层级入口，`GET /api/me/menu` 会自动向上补齐 `系统管理` 和 `用户中心` 作为导航容器，但将它们的 **`granted` 显式标为 `false`**，且**绝不会赋予这两个祖先菜单所绑定的后端 API 调用权限**（由 `Fr13PersonalNavigationTests` 专项验证）。","code":"src/main/java/com/cdwy/permission/service/ddd/domain/model/PermissionDirectory.java · RichRoleGraph.java#L140-L166","followups":[]},{"id":"Q6-06","cat":"C6","star":2,"tags":["写路径双实现对比","角色继承","CQRS读写分离"],"q":"除了读接口 `/auth/me`，能不能再举一个**写接口**（例如建立角色继承 `PUT /api/roles/{seniorId}/inherits/{inheritedId}`），说说结构化设计和 DDD 设计写法的区别？为什么 Fullpower 模块不实现写接口？","quick":"1. **结构化写路径（`RoleHierarchyService.inherit`）**：直接调 `roles.lockHierarchyRoles()` 加锁，查出两个 JPA `Role` 实体，在 Service 方法里写 `if` 检查自继承、幂等与启用状态，调 `StructuredRoleGraphService.validate` 防环，直接 `hierarchyRepository.save(...)` 插入表记录，再调 `duties.validate()` 检查 RBAC2 约束并写审计。\n2. **DDD 写路径（`DddHierarchyService.inherit`）**：通过领域端口 `roles.lockGraph()` 加锁并加载领域聚合 `AccessRole`，构造不可变值对象 `RoleGraph`，调用 **`graph.shouldInherit(senior, inherited)`**——由 `AccessRole.assertActiveForInheritance()` 和 `RoleGraph.assertCanInherit(...)` 在纯领域模型内部完成启用检查、幂等判断和含停用节点的防环推导；确认需要落库后经 `assignments.inherit(...)` 端口持久化并触发 `duties.validate()`。\n3. **为什么 FullPower 只做 5 条高频只读接口？**：评分标准第 5、6 条明确规定“第 1~4 点在结构化和 DDD 同步实现，第 5 点（WebFlux+R2DBC 高频 API）仅需在满血模型中实现”；从架构上看，这也构成了标准的 **读写职责分离（CQRS 思想）**——写操作集中在 MVC 单一入口统一管悲观锁、RBAC2 事务回滚与缓存驱逐，高频读走无锁非阻塞 WebFlux。","code":"RoleHierarchyService.java · DddHierarchyService.java · RoleGraph.java","followups":[]},{"id":"Q6-07","cat":"C6","star":3,"tags":["现场防篡改演示","HMAC实战","恢复操作"],"q":"（现场实操高频题）如果老师现场让你连进 MySQL，手工执行一条 `UPDATE` 篡改某个用户的角色关联（`sys_user_role`）或人员资料（`sys_user`），系统会发生什么？演示完怎么恢复？","quick":"1. **篡改瞬间发生的三件事**：① 该表上的 `AFTER UPDATE` 触发器立即更新 `sys_data_version` 版本号，之前 Redis 里的旧缓存键立刻失效，绝不会命中旧缓存；② 下一次查询或鉴权加载该行时，MVC 的 `SignatureListener.@PostLoad`（或 WebFlux 的 `SharedIntegrity.valid`）重新计算 HMAC-SHA256 与 `signature` 列比对失败，将 `trusted` 置为 `false` 并打 `WARN 完整性异常` 日志；③ 若篡改的是 `sys_user`，该账号立即无法登录且已持有的 Token 下次请求直接报 `401`；若篡改的是 `sys_user_role`（比如把学生偷偷改成管理员角色 ID），该条不可信角色关联被直接剔除，越权企图完全无效，同时管理员在控制台「职责约束 / 完整性巡检」（`GET /api/integrity`）能立即看到报警的表名与主键 ID！\n2. **安全恢复步骤**：先在数据库把刚才改动的字段改回原值（或核实该变更确实合法），再用管理员账号点击完整性异常旁的「重签」（调用 `POST /api/integrity/{table}/{id}/resign`），后端加悲观锁复核 RBAC2 约束无误后重新生成合法 HMAC 签名，立即恢复正常。","code":"SignatureListener.java · IntegrityService.java · DutyController.java#L50-L60","followups":[]},{"id":"Q7-01","cat":"C7","star":3,"tags":["7大约定Spring技术栈","技术合规核对","必问"],"q":"评分标准第 7 条严格规定：“技术栈限定使用 Spring MVC, Spring WebFlux, Spring Data JPA, Spring Data MongoDB, Spring Data R2DBC, Spring Cache, Spring Security”。你们是否全部用到了？有没有混用未约定的替代框架？","quick":"7 项约定 Spring 技术栈**全部在核心业务链路中真实落地**，且**零混用**任何违规替代框架（未使用 MyBatis/MyBatis-Plus、未使用 Shiro/Sa-Token、未使用 Fastjson/Gson、未使用自定义手写缓存替代 Spring Cache、未使用阻塞 JDBC 冒充 R2DBC）：\n1. **Spring MVC**：主工程 `spring-boot-starter-webmvc` 承载全部管理与统一身份接口。\n2. **Spring WebFlux**：`reactive-identity-service` 使用 `spring-boot-starter-webflux` + `RouterFunctions` 承载 5 条高频只读接口。\n3. **Spring Data JPA**：主工程 14 张业务表实体、Repository、Converter、EntityListener 与悲观锁。\n4. **Spring Data MongoDB**：`MongoEventRepository` + `MongoTemplate` 操作 `permission_logs.request_events`。\n5. **Spring Data R2DBC**：`reactive-identity-service` 显式排除 `spring-jdbc`，用 `spring-boot-starter-data-r2dbc` + `r2dbc-mysql` 的 `DatabaseClient` 非阻塞查库。\n6. **Spring Cache**：`@EnableCaching` + `RedisCacheManager`（`spring-boot-starter-cache` + `spring-boot-starter-data-redis`）。\n7. **Spring Security**：主工程无状态 Servlet `SecurityFilterChain` + 响应式模块 `@EnableWebFluxSecurity` `SecurityWebFilterChain`。","detail":"答辩时可直接打开根目录 `pom.xml` 和 `reactive-identity-service/pom.xml`，两份 POM 加起来极其干净克制，每一项依赖都能直接对应到课程要求。","code":"pom.xml · reactive-identity-service/pom.xml","followups":[]},{"id":"Q7-02","cat":"C7","star":3,"tags":["Spring Security过滤链","ApiAccessManager","无状态认证"],"q":"请详细讲讲 Spring Security 在你们 MVC 主工程和 WebFlux 响应式服务里分别是怎么工作的？请求进来依次经过了哪些过滤器？","quick":"两边均采用**完全无状态（Stateless）过滤链**，禁用 Session、Cookie、CSRF、FormLogin 和 HTTP Basic：\n1. **MVC 主工程（`SecurityConfig.java`）**：请求依次经过 `RequestLoggingFilter`（MDC 请求号与菜单） → `CorsFilter`（`/api/apps/**` 按配置放行跨域与无 Token 的 OPTIONS 预检） → `ApiAuthenticationFilter`（提取 Bearer Token，委托 `AuthenticationManager` 调用 `AuthenticationUseCase.resolve` 验签、核对 `aud` 目标系统与数据库 `credentialVersion`、检查账号启用与有效期，通过后向 SecurityContext 放入 `CurrentUser`；失败由 `ApiSecurityErrors` 输出 401 JSON） → `AuthorizationFilter` + **`ApiAccessManager`**（登录接口放行；无匹配路由放行给 MVC 返 404；其余接口按 Controller 上的 `@AppAccess` / `@BusinessAccess` 调用 `AuthorizationUseCase.requireApi` 按最具体 API 资源路径鉴权，**未登记规则的接口一律 Fail-Closed 返回 403**）。\n2. **WebFlux 响应式模块（`ReactiveIdentityConfiguration.java`）**：通过 `@EnableWebFluxSecurity` 配置 `NoOpServerSecurityContextRepository`（零服务端会话）与 `AuthenticationWebFilter`，在 `ReactiveAuthenticationManager` 中调用 `RichAccount.authenticate(id, version)` 非阻塞查询 R2DBC 验签与核对 `credentialVersion`，仅放行 `/actuator/health` 与 5 条只读 `GET` 路由，`anyExchange().denyAll()`。","detail":"**深水区追问点：为什么 API 路由鉴权要按“最具体路径优先（Specificity）”匹配，且停用的具体路由不能被宽泛路由绕过？**\n- 假设系统同时登记了宽泛路由 `GET /api/users/**`（启用）和具体路由 `GET /api/users/{id}/secrets`（已停用或未绑定给当前角色）。如果随便匹配一条启用的通配路由就放行，那停用具体接口就形同虚设！\n- 我们的 `ResourcePathMatcher`（MVC）和 `PathPattern.SPECIFICITY_COMPARATOR`（WebFlux）会先选出**最具体的唯一匹配 API 资源**，如果该最具体资源处于停用状态或用户无绑定权限，直接拒绝（403），绝不回退去匹配更宽泛的父路径（由 `Fr14RequestAuthorizationTests.FR14_apiResourcesCannotBindAcrossApplicationsOrBypassMoreSpecificRoute` 专项验证）。","code":"SecurityConfig.java · ApiAuthenticationFilter.java · ApiAccessManager.java · ReactiveIdentityConfiguration.java","followups":[]},{"id":"Q7-03","cat":"C7","star":3,"tags":["Spring Data JPA","@SecondaryTable","EntityListeners"],"q":"老师提问 JavaEE 技术细节：你们在 Spring Data JPA / Hibernate 里用到了哪些高级特性？工作原理是什么？","quick":"我们用到了 5 项核心 JPA 特性：\n1. **`@SecondaryTable` 主副表共享主键映射**：`UserAccount` 实体主表映射 `sys_user`，通过 `@SecondaryTable(name = \"sys_account\", pkJoinColumns = @PrimaryKeyJoinColumn(name = \"user_id\"))` 关联账号凭证表，物理上实现人员档案与密码散列分表存储，ORM 层同一聚合原子读写。\n2. **`@Convert(converter = EncryptedText.class)` 属性转换器**：在落库（`convertToDatabaseColumn`）与读库（`convertToEntityAttribute`）边界透明完成姓名与电话的 AES-GCM 加解密。\n3. **`@EntityListeners(SignatureListener.class)` 生命周期回调**：利用 `@PostPersist`（拿到自增 `IDENTITY` 主键后立即计算首签）、`@PreUpdate`（拦截不可信篡改行并更新签名）和 `@PostLoad`（加载后立即验签设置 `@Transient trusted` 标志）。\n4. **`@Lock(LockModeType.PESSIMISTIC_WRITE)` 悲观写锁**：在继承图修改与 RBAC2 校验时生成 `SELECT ... FOR UPDATE` 串行化并发事务。\n5. **`JpaSpecificationExecutor` 动态条件分页**：用于用户按工号搜索、部门层级查询等数据库侧分页。","detail":"**极高含金量细节（为什么 `SignatureListener` 首次插入用的是 `@PostPersist` 而不是 `@PrePersist`？）**：\n- 因为 MySQL 主键采用 `AUTO_INCREMENT`（JPA `GenerationType.IDENTITY`），而在我们的防篡改协议中，**主键 `id` 本身也参与 HMAC-SHA256 签名计算**（防止黑客把两行数据的签名列互换拷贝，即防行间重放攻击）！在 `@PrePersist` 时 `INSERT` 还没发往 MySQL，`id` 还是 `null`；只有在 `@PostPersist` 拿到真实自增 `id` 后才能算出包含 `id` 的正确签名，并在同一事务 flush 时写回数据库！","code":"src/main/java/com/cdwy/permission/entity/user/UserAccount.java · infrastructure/integrity/SignatureListener.java","followups":[]},{"id":"Q7-04","cat":"C7","star":3,"tags":["CloneFactory","Lombok","编译期APT"],"q":"在 `pom.xml` 的 `maven-compiler-plugin` 里，为什么显式配置了 `<annotationProcessorPaths>` 且注释写着“Lombok 先于 CloneFactory”？`CloneFactory` 是通过反射拷贝的吗？","quick":"`CloneFactory 0.0.2`（课程提供的 `cn.edu.xmu:clonefactory`）**不是运行时反射拷贝**，而是基于 Java **JSR-269 编译期注解处理器（APT）**，在 `mvn compile` 阶段扫描 `@CopyFrom` / `@CopyNotNullTo` 注解，直接生成类型安全的 `target.setXxx(source.getXxx())` Java 源代码，运行期零反射开销。因为 DTO/VO/Entity 上的 `getXxx`/`setXxx` 是由 **Lombok** 在编译期生成的，如果 `CloneFactory` 先执行，当时语法树上还没有 Getter/Setter，就会导致所有字段匹配不到而生成空拷贝方法！因此在 `maven-compiler-plugin` 的 `annotationProcessorPaths` 中**必须把 Lombok 声明在 CloneFactory 之前**。","detail":"另外两个使用规范细节：\n1. 数据库实体主键字段统一标注 `@CopyFrom.Exclude`，防止客户端在更新 DTO 中伪造 ID 覆盖持久化实体主键。\n2. `pom.xml` 中同时对 `default-compile` 和 `default-testCompile` 两个阶段都配置了相同的处理器顺序，保证测试代码编译行为一致。","code":"pom.xml#L156-L202 · third-party/clonefactory/","followups":[]},{"id":"Q7-05","cat":"C7","star":3,"tags":["Spring WebFlux","Reactor算子","R2DBC原理"],"q":"老师提问响应式编程技术：请解释 Reactor 中 `Mono` 和 `Flux` 的区别、“冷流（Cold Publisher）不订阅不执行”是什么意思，以及你们代码里用到的 `flatMap`、`zip`、`expand`、`defer`、`switchIfEmpty` 分别干什么用？","quick":"- **`Mono<T>` vs `Flux<T>`**：均实现 Reactive Streams `Publisher<T>` 规范；`Mono` 表示 `0..1` 个元素的异步结果（如查单个账号 `RichAccount.authenticate`、单页响应），`Flux` 表示 `0..N` 个元素的异步序列（如 `MysqlIdentityRepository.assigned` 流式读取用户的多条角色关联行）。\n- **惰性订阅（Nothing happens until you subscribe）**：调用方法构造 `Mono`/`Flux` 只是拼装声明式执行蓝图，不会发出任何 SQL；只有当 WebFlux Netty 框架在末端 `subscribe` 时，R2DBC 才真正通过异步 Socket 发送查询，等待 MySQL 返回期间线程不阻塞、直接去处理其他 HTTP 请求。\n- **核心算子在我们源码中的真实用途**：\n  1. `flatMap`：串行异步依赖变换（例如先验出 `Principal`，再拿 `user` 异步查 `applications.current`）。\n  2. `Mono.zip(apps, permissions, grants)`（`RichRoleGraph.readAccess`）：**并行发起多个独立 R2DBC 查询**，等三者全部异步返回后合并为一个 `Tuple3` 在内存汇总有效权限，大幅缩短串行 RT。\n  3. `expand(this::loadNext).last()`（`RichRoleGraph.access`）：**异步广度优先递归算子**，把上一层查出的启用角色继续喂给 `loadNext` 查下一层继承边，直到返回 `Mono.empty()` 终止并取最终累积的 `Traversal`。\n  4. `Mono.defer(() -> ...)`（`IdentityRoutes`）：把同步参数解析（可能抛 `NumberFormatException` 等异常）推迟到响应流订阅期内部执行，以便统一被流上的 `.onErrorResume(IdentityFailure.class, ...)` 捕获转成标准 JSON 错误码。\n  5. `switchIfEmpty(Mono.error(...))`：当 R2DBC 查询结果为空（如应用编码不存在、`operationId` 不存在）时，无缝切换抛出 `404` 领域异常。","detail":"还有 R2DBC `DatabaseClient` 的参数绑定细节：在 `MysqlIdentityRepository` 中，所有 SQL 条件均使用 `?` 占位符 + `.bind(index, value)` 参数化绑定（绝不拼接 SQL 字符串防注入），且对部门 `keyword` 模糊搜索手工转义了 `%`、`_`、`\\` 通配符（配合 `ESCAPE '\\\\'`），保证用户输入 `%` 时只按字面字符搜索而非匹配全表（见 `Fr49ReactiveIdentityReadTests.FR49_departmentPaginationDefaultsChildrenAndLiteralLikeBoundaries`）。","code":"RichRoleGraph.java#L31-L93 · IdentityRoutes.java#L28-L55 · MysqlIdentityRepository.java","followups":[]},{"id":"Q7-06","cat":"C7","star":2,"tags":["Spring AOP","CGLIB代理","@Order顺序"],"q":"你们项目里写了两个自定义 `@Aspect` 切面（`LayerLoggingAspect` 和 `ReadCacheAspect`），当同一个请求同时命中两个切面和 `@Transactional` 时，它们的执行先后顺序是怎么控制的？","quick":"通过 Spring `@Order` 注解显式控制切面同心圆包裹顺序（数值越小优先级越高，越在外层先进入、最后退出）：\n1. 最外层 `LayerLoggingAspect`：`@Order(Ordered.HIGHEST_PRECEDENCE)`（`Integer.MIN_VALUE`），最先计时、最后统计包含缓存读取或业务执行在内的真实总耗时，异常时记录失败日志并原样重抛。\n2. 中间层 `ReadCacheAspect`：`@Order(0)`，若在 Redis 命中缓存（`HIT`），直接反序列化返回结果，**不再进入内层的数据库事务与业务计算**；若未命中（`MISS`），才调用 `point.proceed()` 进入内层。\n3. 内层 `@Transactional` 事务拦截器（默认最低优先级 `Ordered.LOWEST_PRECEDENCE`）与实际 Service / DDD Application Service 方法。","detail":"**附加考点（为什么 `ConstraintPolicy` 类注释里写“不能声明为 `final`”？）**：\n- `ConstraintPolicy` 虽然没有打 `@Service`（由 `DutyConstraintConfig` `@Bean` 注册），但它位于 `com.cdwy.permission.service..*` 包下，匹配了 `LayerLoggingAspect` 的 `within(com.cdwy.permission.service..*)` 切点！Spring Boot 默认使用 **CGLIB 字节码生成子类**来创建 AOP 代理，如果把类声明为 `final`，CGLIB 无法继承它，容器启动就会直接报 `Cannot subclass final class`！","code":"LayerLoggingAspect.java#L22 · ReadCacheAspect.java#L23 · ConstraintPolicy.java#L8","followups":[]},{"id":"Q7-07","cat":"C7","star":2,"tags":["Spring Boot 4","Jackson 3","Java 21","XlsxReader"],"q":"老师翻看源码 import 和工具类时可能问到的其他技术点：为什么源码里 import 的是 `tools.jackson.databind`？Excel 万名员工导入为什么没引 Apache POI？","quick":"1. **`tools.jackson.databind`（Jackson 3）**：本项目升级使用了最新的 **Spring Boot 4.0.8 + Java 21**，Spring Boot 4 官方将默认 JSON 引擎从 Jackson 2（`com.fasterxml.jackson.*`）升级到了 **Jackson 3（`tools.jackson.*`）**，不再使用旧版已废弃的 Jackson2 Redis 序列化器，而是直接注入 `tools.jackson.databind.json.JsonMapper`。\n2. **自研轻量级 `XlsxReader`（零 Apache POI 依赖）**：Apache POI 体积高达数十 MB 且 DOM 模式读取万行 `.xlsx` 内存峰值极高（在 768M 内存限制的 Swarm 容器里容易引发 GC 抖动或 OOM）。`.xlsx` 本质是遵循 OOXML 标准的 ZIP 压缩包，我们在 `XlsxReader` 中直接用 JDK 原生 `ZipInputStream` + **StAX 流式解析器（`XMLStreamReader`）** 按事件流读取 `workbook.xml`、`sharedStrings.xml` 和工作表单元格，内存开销极低；同时显式禁用了 `IS_SUPPORTING_EXTERNAL_ENTITIES` 与 `SUPPORT_DTD`（**防 XXE 漏洞**），并限制压缩包条目数与解压总字节数（**防 Zip Bomb 压缩炸弹攻击**）！","detail":"这两个细节一旦老师翻到 `pom.xml` 或 `ReadCacheAspect.java` / `XlsxReader.java` 随口一问，你能脱口而出 Jackson 3 命名空间演进以及 StAX 流式解析防 OOM + 防 XXE/ZipBomb，技术深度直接拉满！","code":"pom.xml#L6-L9 · ReadCacheAspect.java#L18 · src/main/java/com/cdwy/permission/infrastructure/excel/XlsxReader.java","followups":[]},{"id":"Q7-08","cat":"C7","star":2,"tags":["条件装配","@ConditionalOnProperty","ObjectProvider"],"q":"如果老师问 Spring Boot 自动装配原理：你们是如何做到本地演示只启动单机 H2 就能跑，而线上 Swarm 打开开关就能无缝接入 DDD、MongoDB 和 Redis 的？","quick":"通过 Spring Boot 的 **`@ConditionalOnProperty` 条件装配** 与 **`ObjectProvider<T>` 延迟可选注入**实现零侵入拔插：\n1. **后端设计策略切换**：12 个结构化 Service 标 `@ConditionalOnProperty(name=\"app.backend-strategy\", havingValue=\"structured\", matchIfMissing=true)`，12 个 DDD 应用服务与 `DutyConstraintConfig` 标 `havingValue=\"ddd\"`，Spring 容器启动时严格只实例化其中一套 Bean。\n2. **MongoDB 可选装配**：`MongoLoggingConfig`、`MongoJournal`、`OperationalLogController` 均标 `@ConditionalOnProperty(name=\"permission.mongo.enabled\", havingValue=\"true\")`；主工程默认关闭 `MongoAutoConfiguration`，本地 H2 模式下甚至不会创建 `MongoClient` 连接池和 `/api/observability/logs` 端点；`RequestLoggingFilter` 与 `LayerLoggingAspect` 通过 `ObjectProvider<MongoJournal>.ifAvailable(...)` 优雅解耦。\n3. **Redis 读缓存可选装配**：`ReadCacheConfig`、`ReadCacheAspect`、`ReadSnapshot`、`ReadCacheEviction` 均标 `@ConditionalOnProperty(name=\"permission.cache.enabled\", havingValue=\"true\")`，关闭时退化为直接方法调用。专门编写了 `OptionalInfrastructureTests` 验证默认模式零多余基础设施 Bean！","code":"MongoLoggingConfig.java · ReadCacheConfig.java · DutyConstraintConfig.java · src/test/java/com/cdwy/permission/OptionalInfrastructureTests.java","followups":[]},{"id":"Q7-09","cat":"C7","star":2,"tags":["@Transactional","Spring事务原理","死锁预防"],"q":"老师常考 JavaEE 基础题：Spring `@Transactional` 基于什么原理？什么情况下事务会失效？你们在写事务和悲观锁时怎么避免这些坑的？","quick":"`@Transactional` 基于 Spring AOP 动态代理（`TransactionInterceptor` 环绕通知 + `PlatformTransactionManager` 绑定当前线程 `ThreadLocal` 数据库连接）。常见的 5 种失效场景及我们的规避方式：\n1. **同类内部自调用（`this.method()` 绕过代理对象）**：我们的事务统一打在对外暴露的 `UseCase` 实现类公开入口方法上，跨模块调用通过注入的 `DutyUseCase` 等代理 Bean 调用，无同类无事务调有事务方法的自调用。\n2. **方法非 `public` 或类被 `final` 修饰**：所有事务业务方法均为 `public` 且可被代理。\n3. **抛出受检异常（Checked Exception）默认不回滚**：全系统的业务异常（`ConflictException`、`InvalidDataException`、`ForbiddenException`、`ResourceNotFoundException`）全部继承自 `RuntimeException`，触发异常 100% 自动回滚。\n4. **在业务层内部 `try-catch` 吞掉异常未重抛**：所有数据库冲突翻译（如唯一键转 `409`）均抛出新的 `ConflictException`，从不静默吞掉写异常；而 Redis/Mongo 的降级 `try-catch` 只包在非事务或 `afterCommit` 外部，绝不污染主事务。\n5. **跨线程丢失事务上下文**：`MongoJournal` 异步线程池只发运维日志，绝不在异步线程里读写 MySQL 事务数据；悲观锁统一在事务内按 `ORDER BY id` 固定升序加锁，彻底杜绝并发死锁。","code":"src/main/java/com/cdwy/permission/service/ · service/ddd/application/","followups":[]}]};
+
+const STORAGE_KEY = 'cdwy_defense_v3_state';
+let state = {
+  cat: 'ALL',
+  mode: 'deep',
+  qfilter: 'all',
+  mapCat: 'ALL',
+  search: '',
+  collapsedAll: false,
+  fontSize: 15,
+  theme: 'light',
+  mastered: {},
+  starred: {},
+  checked: {},
+  memo: ''
+};
+
+try {
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+  state = { ...state, ...saved, search: '' };
+} catch (e) {}
+
+function saveState() {
+  try {
+    const { search, ...persisted } = state;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(persisted));
+  } catch (e) {}
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+function copyText(text, label) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => showToast('已复制：' + (label || text.slice(0, 32))));
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+    showToast('已复制：' + (label || text.slice(0, 32)));
+  }
+}
+
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function highlightText(escapedHtml, query) {
+  if (!query) return escapedHtml;
+  const terms = query.trim().split(/\s+/).filter(Boolean).map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  if (!terms.length) return escapedHtml;
+  const re = new RegExp('(' + terms.join('|') + ')', 'gi');
+  return escapedHtml.replace(/(<[^>]+>)|([^<]+)/g, (m, tag, txt) => {
+    if (tag) return tag;
+    return txt.replace(re, '<mark>$1</mark>');
+  });
+}
+
+function formatRich(md, query) {
+  const lines = String(md || '').split('\n');
+  let out = [];
+  let inUl = false;
+  const inlineFmt = (s) => {
+    let e = escapeHtml(s);
+    e = e.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    e = e.replace(/`([^`]+)`/g, '<code>$1</code>');
+    return highlightText(e, query);
+  };
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (!line) {
+      if (inUl) { out.push('</ul>'); inUl = false; }
+      continue;
+    }
+    if (/^[-*]\s+/.test(line)) {
+      if (!inUl) { out.push('<ul>'); inUl = true; }
+      out.push('<li>' + inlineFmt(line.replace(/^[-*]\s+/, '')) + '</li>');
+    } else {
+      if (inUl) { out.push('</ul>'); inUl = false; }
+      out.push('<p>' + inlineFmt(line) + '</p>');
+    }
+  }
+  if (inUl) out.push('</ul>');
+  return out.join('');
+}
+
+function matchesSearch(objStrings, q) {
+  if (!q) return true;
+  const terms = q.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  const hay = objStrings.join(' ').toLowerCase();
+  return terms.every(t => hay.includes(t));
+}
+
+function renderHeader() {
+  document.getElementById('doc-title').textContent = DATA.meta.title;
+  document.getElementById('doc-sub').textContent = DATA.meta.group + ' · ' + DATA.meta.subtitle;
+  document.getElementById('stats-strip').innerHTML = DATA.meta.stats.map(s => `
+    <div class="stat-box">
+      <div class="stat-label">${escapeHtml(s.label)}</div>
+      <div class="stat-val">${escapeHtml(s.value)}</div>
+      <div class="stat-note">${escapeHtml(s.note)}</div>
+    </div>
+  `).join('');
+  document.getElementById('badge-qa-count').textContent = DATA.questions.length + '题';
+  const cmdTotal = DATA.opsPlaybook.reduce((acc, g) => acc + g.items.length, 0);
+  document.getElementById('badge-ops-count').textContent = cmdTotal + '条';
+  document.getElementById('badge-map-count').textContent = DATA.codeMap.length;
+}
+
+function updateMasteryStats() {
+  const total = DATA.questions.length;
+  const mCount = DATA.questions.filter(q => state.mastered[q.id]).length;
+  const sCount = DATA.questions.filter(q => state.starred[q.id]).length;
+  document.getElementById('mastery-text').textContent = `${mCount} / ${total}`;
+  document.getElementById('mastery-bar').style.width = (total ? Math.round((mCount / total) * 100) : 0) + '%';
+  document.getElementById('starred-count').textContent = sCount;
+  const cCount = DATA.checklist.filter(c => state.checked[c.id]).length;
+  document.getElementById('badge-check-progress').textContent = `${cCount}/${DATA.checklist.length}`;
+}
+
+function renderSidebar() {
+  const counts = { ALL: 0 };
+  DATA.checklist.forEach(c => counts[c.id] = 0);
+  DATA.questions.forEach(q => {
+    counts.ALL++;
+    counts[q.cat] = (counts[q.cat] || 0) + 1;
+  });
+  let html = `
+    <button class="cat-btn ${state.cat === 'ALL' ? 'active' : ''}" data-cat="ALL">
+      <span>📋 全部七大检查项</span>
+      <span class="cat-count">${counts.ALL}</span>
+    </button>
+  `;
+  DATA.checklist.forEach(c => {
+    html += `
+      <button class="cat-btn ${state.cat === c.id ? 'active' : ''}" data-cat="${c.id}">
+        <span>${escapeHtml(c.shortTitle)}</span>
+        <span class="cat-count">${counts[c.id] || 0}</span>
+      </button>
+    `;
+  });
+  const nav = document.getElementById('cat-nav-list');
+  nav.innerHTML = html;
+  nav.querySelectorAll('.cat-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.cat = btn.dataset.cat;
+      saveState();
+      renderSidebar();
+      renderQuestions();
+    });
+  });
+}
+
+function renderQuestions() {
+  const q = state.search;
+  const filtered = DATA.questions.filter(item => {
+    if (state.cat !== 'ALL' && item.cat !== state.cat) return false;
+    if (state.qfilter === 'star3' && item.star < 3) return false;
+    if (state.qfilter === 'unmastered' && state.mastered[item.id]) return false;
+    if (state.qfilter === 'starred' && !state.starred[item.id]) return false;
+    const texts = [
+      item.id, item.q, item.quick, item.detail, item.code,
+      ...(item.tags || []),
+      ...((item.followups || []).flatMap(f => [f.fq, f.fa]))
+    ];
+    return matchesSearch(texts, q);
+  });
+
+  document.getElementById('visible-q-counter').textContent = `显示 ${filtered.length} 题`;
+
+  if (!filtered.length) {
+    document.getElementById('qa-container').innerHTML = `
+      <div class="matrix-card" style="text-align:center;padding:42px 20px;">
+        <h3>未找到匹配的答辩题目</h3>
+        <p class="matrix-sub" style="margin-top:8px;">请尝试清空搜索词或切换筛选条件。</p>
+      </div>
+    `;
+    return;
+  }
+
+  let out = '';
+  DATA.checklist.forEach(sec => {
+    const secItems = filtered.filter(i => i.cat === sec.id);
+    if (!secItems.length) return;
+    out += `
+      <div class="section-banner" id="sec-${sec.id}">
+        <h2><span class="sec-num">检查项 ${sec.num}</span> ${highlightText(escapeHtml(sec.title), q)}</h2>
+        <div class="section-summary">${highlightText(escapeHtml(sec.summary), q)}</div>
+        <div class="must-show-list">
+          ${sec.mustShow.map(m => `<span class="must-chip">📌 ${highlightText(escapeHtml(m), q)}</span>`).join('')}
+        </div>
+      </div>
+    `;
+    secItems.forEach(item => {
+      const isStar = !!state.starred[item.id];
+      const isMaster = !!state.mastered[item.id];
+      const starBadge = item.star >= 3
+        ? '<span class="q-star-badge q-star-3">★★★ 必问核心</span>'
+        : '<span class="q-star-badge q-star-2">★★☆ 高频深挖</span>';
+      const followHtml = (item.followups && item.followups.length)
+        ? `<div class="followup-box deep-block">
+            <div class="block-label">🔥 老师连环追问 &amp; 防坑应答（${item.followups.length} 问）</div>
+            ${item.followups.map(f => `
+              <div class="fu-item">
+                <div class="fu-q">追问：${formatRich(f.fq, q)}</div>
+                <div class="fu-a">应答：${formatRich(f.fa, q)}</div>
+              </div>
+            `).join('')}
+          </div>`
+        : '';
+      const detailHtml = item.detail
+        ? `<div class="detail-box deep-block">
+            <div class="block-label">🔬 深度原理、机制拆解与魔鬼细节</div>
+            <div class="rich-text">${formatRich(item.detail, q)}</div>
+          </div>`
+        : '';
+      const firstCode = (item.code || '').split('·')[0].trim().replace(/#.*$/, '');
+      out += `
+        <article class="q-card ${state.collapsedAll ? 'collapsed' : ''} ${isStar ? 'starred' : ''} ${isMaster ? 'mastered' : ''}" data-qid="${item.id}">
+          <div class="q-head">
+            <div class="q-head-left">
+              <div class="q-meta">
+                <span class="q-id">${escapeHtml(item.id)}</span>
+                ${starBadge}
+                ${(item.tags || []).map(t => `<span class="q-tag">${highlightText(escapeHtml(t), q)}</span>`).join('')}
+              </div>
+              <div class="q-title">${formatRich(item.q, q)}</div>
+            </div>
+            <div class="q-actions">
+              <button class="act-chip ${isStar ? 'on-star' : ''}" data-act="star" data-id="${item.id}" title="标记重点必背">⭐ 重点</button>
+              <button class="act-chip ${isMaster ? 'on-master' : ''}" data-act="master" data-id="${item.id}" title="标记已掌握">✅ 掌握</button>
+            </div>
+          </div>
+          <div class="q-body">
+            <div class="quiz-mask" data-act="reveal">🙈 当前为盲测背诵模式 · 请先在心中口述作答，点击此处揭晓标准答案</div>
+            <div class="answer-content">
+              <div class="quick-box">
+                <div class="block-label">⚡ 30 秒口述速答（直击采分点）</div>
+                <div class="rich-text">${formatRich(item.quick, q)}</div>
+              </div>
+              ${detailHtml}
+              ${followHtml}
+              <div class="code-bar">
+                <span>📂 源码/文档定位：${highlightText(escapeHtml(item.code), q)}</span>
+                <button class="act-chip" data-copy="${escapeHtml(firstCode)}">复制首项路径</button>
+              </div>
+            </div>
+          </div>
+        </article>
+      `;
+    });
+  });
+
+  const container = document.getElementById('qa-container');
+  container.innerHTML = out;
+
+  container.querySelectorAll('.q-head').forEach(head => {
+    head.addEventListener('click', (e) => {
+      if (e.target.closest('button')) return;
+      head.closest('.q-card').classList.toggle('collapsed');
+    });
+  });
+  container.querySelectorAll('[data-act="reveal"]').forEach(mask => {
+    mask.addEventListener('click', () => mask.closest('.q-card').classList.add('revealed'));
+  });
+  container.querySelectorAll('[data-act="star"]').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const id = btn.dataset.id;
+      state.starred[id] = !state.starred[id];
+      if (!state.starred[id]) delete state.starred[id];
+      saveState();
+      updateMasteryStats();
+      renderQuestions();
+    });
+  });
+  container.querySelectorAll('[data-act="master"]').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const id = btn.dataset.id;
+      state.mastered[id] = !state.mastered[id];
+      if (!state.mastered[id]) delete state.mastered[id];
+      saveState();
+      updateMasteryStats();
+      renderQuestions();
+    });
+  });
+  container.querySelectorAll('[data-copy]').forEach(btn => {
+    btn.addEventListener('click', () => copyText(btn.dataset.copy));
+  });
+}
+
+function renderOps() {
+  const q = state.search;
+  let html = '';
+  DATA.opsPlaybook.forEach(group => {
+    const items = group.items.filter(it => matchesSearch([group.group, group.target, it.title, it.cmd, it.expect, it.tip], q));
+    if (!items.length) return;
+    html += `
+      <div class="ops-group">
+        <div class="ops-group-head">
+          <h3>${highlightText(escapeHtml(group.group), q)}</h3>
+          <span class="target-badge">执行位置：${escapeHtml(group.target)}</span>
+        </div>
+        ${items.map((it, idx) => `
+          <div class="cmd-card">
+            <div class="cmd-title">${idx + 1}. ${highlightText(escapeHtml(it.title), q)}</div>
+            <div class="cmd-pre-wrap"><button class="copy-btn" data-cmd="${escapeHtml(it.cmd)}">📋 一键复制</button>${highlightText(escapeHtml(it.cmd), q)}</div>
+            <div class="cmd-meta">
+              <div class="cmd-expect"><strong>预期输出：</strong>
+${highlightText(escapeHtml(it.expect), q)}</div>
+              <div class="cmd-tip"><strong>🎤 现场口播话术：</strong>
+${highlightText(escapeHtml(it.tip), q)}</div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  });
+  const el = document.getElementById('ops-container');
+  el.innerHTML = html || '<div class="matrix-card">未找到匹配的实操命令。</div>';
+  el.querySelectorAll('[data-cmd]').forEach(btn => {
+    btn.addEventListener('click', () => copyText(btn.dataset.cmd, '终端命令'));
+  });
+}
+
+function renderCodeMap() {
+  const q = state.search;
+  const catNames = {};
+  DATA.checklist.forEach(c => catNames[c.id] = c.shortTitle);
+
+  const filterHtml = [
+    `<button class="seg-btn ${state.mapCat === 'ALL' ? 'active' : ''}" data-mcat="ALL">全部 (${DATA.codeMap.length})</button>`,
+    ...DATA.checklist.map(c => `<button class="seg-btn ${state.mapCat === c.id ? 'active' : ''}" data-mcat="${c.id}">${escapeHtml(c.shortTitle)}</button>`)
+  ].join('');
+  const fWrap = document.getElementById('map-cat-filters');
+  fWrap.innerHTML = filterHtml;
+  fWrap.querySelectorAll('[data-mcat]').forEach(b => {
+    b.addEventListener('click', () => {
+      state.mapCat = b.dataset.mcat;
+      renderCodeMap();
+    });
+  });
+
+  const rows = DATA.codeMap.filter(r => {
+    if (state.mapCat !== 'ALL' && r.cat !== state.mapCat) return false;
+    return matchesSearch([r.cat, catNames[r.cat], r.name, r.path, r.focus], q);
+  });
+
+  const tbody = document.getElementById('codemap-tbody');
+  tbody.innerHTML = rows.map(r => {
+    const cleanName = r.name.split(' ')[0];
+    return `
+      <tr>
+        <td><strong>${escapeHtml(catNames[r.cat] || r.cat)}</strong></td>
+        <td><span class="copy-inline" data-copyname="${escapeHtml(cleanName)}" title="点击复制短名称">📋 ${highlightText(escapeHtml(r.name), q)}</span></td>
+        <td style="font-family:var(--font-mono);font-size:0.8rem;">${highlightText(escapeHtml(r.path), q)}</td>
+        <td>${highlightText(escapeHtml(r.focus), q)}</td>
+      </tr>
+    `;
+  }).join('');
+  tbody.querySelectorAll('[data-copyname]').forEach(el => {
+    el.addEventListener('click', () => copyText(el.dataset.copyname));
+  });
+}
+
+function renderMatrices() {
+  const q = state.search;
+  document.getElementById('tbl-paradigms').innerHTML = `
+    <thead>
+      <tr>
+        <th style="width:130px;">对比维度</th>
+        <th>结构化设计 (structured)</th>
+        <th>领域驱动设计 (ddd)</th>
+        <th>满血模型设计 (FullPower)</th>
+        <th>函数式设计视角</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${DATA.matrices.paradigms.map(r => `
+        <tr>
+          <td><strong>${highlightText(escapeHtml(r.dim), q)}</strong></td>
+          <td>${highlightText(escapeHtml(r.structured), q)}</td>
+          <td>${highlightText(escapeHtml(r.ddd), q)}</td>
+          <td>${highlightText(escapeHtml(r.fullpower), q)}</td>
+          <td>${highlightText(escapeHtml(r.functional), q)}</td>
+        </tr>
+      `).join('')}
+    </tbody>
+  `;
+
+  document.getElementById('tbl-principles').innerHTML = `
+    <thead>
+      <tr>
+        <th style="width:165px;">设计原则</th>
+        <th>本系统具体落地方式</th>
+        <th style="width:230px;">真实源码证据</th>
+        <th style="width:240px;">工程权衡与诚实边界</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${DATA.matrices.principles.map(r => `
+        <tr>
+          <td><strong>${highlightText(escapeHtml(r.name), q)}</strong></td>
+          <td>${highlightText(escapeHtml(r.impl), q)}</td>
+          <td style="font-family:var(--font-mono);font-size:0.8rem;">${highlightText(escapeHtml(r.evidence), q)}</td>
+          <td>${highlightText(escapeHtml(r.boundary), q)}</td>
+        </tr>
+      `).join('')}
+    </tbody>
+  `;
+
+  document.getElementById('tbl-spring').innerHTML = `
+    <thead>
+      <tr>
+        <th style="width:200px;">技术组件</th>
+        <th style="width:125px;">限定类别</th>
+        <th>在项目中的具体用途与核心原理</th>
+        <th style="width:240px;">关键类 / 配置文件</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${DATA.matrices.springStack.map(r => `
+        <tr>
+          <td><strong>${highlightText(escapeHtml(r.tech), q)}</strong></td>
+          <td><code>${escapeHtml(r.required)}</code></td>
+          <td>${highlightText(escapeHtml(r.usage), q)}</td>
+          <td style="font-family:var(--font-mono);font-size:0.8rem;">${highlightText(escapeHtml(r.classes), q)}</td>
+        </tr>
+      `).join('')}
+    </tbody>
+  `;
+}
+
+function renderChecklistView() {
+  const wrap = document.getElementById('live-checklist-items');
+  wrap.innerHTML = DATA.checklist.map(c => {
+    const done = !!state.checked[c.id];
+    return `
+      <label class="check-row ${done ? 'done' : ''}">
+        <input type="checkbox" data-cid="${c.id}" ${done ? 'checked' : ''}>
+        <div>
+          <div style="font-weight:700;font-size:0.96rem;">检查项 ${c.num}：${escapeHtml(c.title)}</div>
+          <div style="font-size:0.84rem;color:var(--text-secondary);margin-top:4px;">${escapeHtml(c.summary)}</div>
+        </div>
+      </label>
+    `;
+  }).join('');
+  wrap.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+    cb.addEventListener('change', () => {
+      state.checked[cb.dataset.cid] = cb.checked;
+      saveState();
+      updateMasteryStats();
+      renderChecklistView();
+    });
+  });
+
+  const memo = document.getElementById('defense-memo');
+  if (state.memo) memo.value = state.memo;
+  memo.oninput = () => {
+    state.memo = memo.value;
+    saveState();
+  };
+}
+
+// Random Spot-Check Modal Logic
+let currentQuizItem = null;
+let timerInterval = null;
+let timeLeft = 60;
+
+function startQuizTimer() {
+  clearInterval(timerInterval);
+  timeLeft = 60;
+  const el = document.getElementById('quiz-timer');
+  const tick = () => {
+    const m = String(Math.floor(timeLeft / 60)).padStart(2, '0');
+    const s = String(timeLeft % 60).padStart(2, '0');
+    el.textContent = `${m}:${s}`;
+    el.classList.toggle('warn', timeLeft <= 15);
+  };
+  tick();
+  timerInterval = setInterval(() => {
+    if (timeLeft > 0) {
+      timeLeft--;
+      tick();
+    } else {
+      clearInterval(timerInterval);
+    }
+  }, 1000);
+}
+
+function drawRandomQuestion() {
+  let pool = DATA.questions.filter(q => !state.mastered[q.id]);
+  if (!pool.length) pool = DATA.questions;
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  currentQuizItem = pick;
+  const sec = DATA.checklist.find(c => c.id === pick.cat);
+  document.getElementById('modal-q-content').innerHTML = `
+    <div class="q-meta" style="margin-bottom:8px;">
+      <span class="q-id">${escapeHtml(pick.id)}</span>
+      <span class="q-tag">${escapeHtml(sec ? sec.shortTitle : pick.cat)}</span>
+      ${(pick.tags || []).map(t => `<span class="q-tag">${escapeHtml(t)}</span>`).join('')}
+    </div>
+    <div style="font-size:1.12rem;font-weight:700;margin-bottom:14px;">${formatRich(pick.q, '')}</div>
+    <div id="modal-answer-wrap" style="display:none;">
+      <div class="quick-box">
+        <div class="block-label">⚡ 30 秒口述速答</div>
+        <div class="rich-text">${formatRich(pick.quick, '')}</div>
+      </div>
+      ${pick.detail ? `<div class="detail-box"><div class="block-label">🔬 深度要点</div><div class="rich-text">${formatRich(pick.detail, '')}</div></div>` : ''}
+      <div class="code-bar"><span>📂 源码定位：${escapeHtml(pick.code)}</span></div>
+    </div>
+  `;
+  startQuizTimer();
+}
+
+function applyAppearance() {
+  document.documentElement.setAttribute('data-theme', state.theme);
+  document.documentElement.style.setProperty('--base-size', state.fontSize + 'px');
+  document.getElementById('btn-theme').textContent = state.theme === 'dark' ? '☀️ 亮色' : '🌙 暗色';
+  document.body.setAttribute('data-mode', state.mode);
+  document.querySelectorAll('[data-setmode]').forEach(b => {
+    b.classList.toggle('active', b.dataset.setmode === state.mode);
+  });
+  document.querySelectorAll('[data-qfilter]').forEach(b => {
+    b.classList.toggle('active', b.dataset.qfilter === state.qfilter);
+  });
+}
+
+function initEvents() {
+  document.querySelectorAll('#main-tabs .nav-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('#main-tabs .nav-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('view-' + tab.dataset.view).classList.add('active');
+    });
+  });
+
+  document.querySelectorAll('[data-setmode]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.mode = btn.dataset.setmode;
+      saveState();
+      applyAppearance();
+      renderQuestions();
+    });
+  });
+
+  document.querySelectorAll('[data-qfilter]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.qfilter = btn.dataset.qfilter;
+      saveState();
+      applyAppearance();
+      renderQuestions();
+    });
+  });
+
+  document.getElementById('btn-toggle-all').addEventListener('click', (e) => {
+    state.collapsedAll = !state.collapsedAll;
+    e.target.textContent = state.collapsedAll ? '全部展开' : '全部折叠';
+    document.querySelectorAll('.q-card').forEach(c => c.classList.toggle('collapsed', state.collapsedAll));
+  });
+
+  const searchInput = document.getElementById('global-search');
+  searchInput.addEventListener('input', () => {
+    state.search = searchInput.value;
+    renderQuestions();
+    renderOps();
+    renderCodeMap();
+    renderMatrices();
+  });
+
+  document.getElementById('btn-clear-search').addEventListener('click', () => {
+    searchInput.value = '';
+    state.search = '';
+    renderQuestions();
+    renderOps();
+    renderCodeMap();
+    renderMatrices();
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if ((e.key === '/' || (e.ctrlKey && e.key.toLowerCase() === 'k')) && document.activeElement !== searchInput && document.activeElement.tagName !== 'TEXTAREA') {
+      e.preventDefault();
+      searchInput.focus();
+    } else if (e.key === 'Escape') {
+      if (document.getElementById('quiz-modal').classList.contains('open')) {
+        document.getElementById('quiz-modal').classList.remove('open');
+        clearInterval(timerInterval);
+      } else if (document.activeElement === searchInput) {
+        searchInput.value = '';
+        state.search = '';
+        searchInput.blur();
+        renderQuestions();
+        renderOps();
+        renderCodeMap();
+        renderMatrices();
+      }
+    }
+  });
+
+  document.getElementById('btn-theme').addEventListener('click', () => {
+    state.theme = state.theme === 'dark' ? 'light' : 'dark';
+    saveState();
+    applyAppearance();
+  });
+  document.getElementById('btn-font-inc').addEventListener('click', () => {
+    state.fontSize = Math.min(20, state.fontSize + 1);
+    saveState();
+    applyAppearance();
+  });
+  document.getElementById('btn-font-dec').addEventListener('click', () => {
+    state.fontSize = Math.max(13, state.fontSize - 1);
+    saveState();
+    applyAppearance();
+  });
+  document.getElementById('btn-reset-progress').addEventListener('click', () => {
+    state.mastered = {};
+    state.starred = {};
+    saveState();
+    updateMasteryStats();
+    renderQuestions();
+    showToast('已重置掌握与重点标记');
+  });
+
+  document.getElementById('btn-random-quiz').addEventListener('click', () => {
+    document.getElementById('quiz-modal').classList.add('open');
+    drawRandomQuestion();
+  });
+  document.getElementById('btn-close-modal').addEventListener('click', () => {
+    document.getElementById('quiz-modal').classList.remove('open');
+    clearInterval(timerInterval);
+  });
+  document.getElementById('btn-modal-reveal').addEventListener('click', () => {
+    const w = document.getElementById('modal-answer-wrap');
+    if (w) w.style.display = 'block';
+    clearInterval(timerInterval);
+  });
+  document.getElementById('btn-modal-next').addEventListener('click', () => drawRandomQuestion());
+  document.getElementById('btn-modal-master').addEventListener('click', () => {
+    if (currentQuizItem) {
+      state.mastered[currentQuizItem.id] = true;
+      saveState();
+      updateMasteryStats();
+      renderQuestions();
+    }
+    drawRandomQuestion();
+  });
+}
+
+renderHeader();
+applyAppearance();
+updateMasteryStats();
+renderSidebar();
+renderQuestions();
+renderOps();
+renderCodeMap();
+renderMatrices();
+renderChecklistView();
+initEvents();
+</script>
+</body>
+</html>
